@@ -2,7 +2,7 @@
 //
 // Payments pay off the oldest debt first. A starting balance entered without
 // a transaction (Family/Own profiles) is the oldest debt of all, and credit
-// left over from paying too much pays off later debts as they come in.
+// left over from recorded payments pays off later debts as they come in.
 
 export type PayoffTxn = { id: string; amount: number; date: string; created_at: string };
 export type DebtPayoff = {
@@ -24,17 +24,19 @@ function chronological<T extends PayoffTxn>(txns: T[]): T[] {
 }
 
 /** For each debt entry (amount > 0), how much is still unpaid. Payments aren't in the map. */
-export function debtPayoff(transactions: PayoffTxn[], currentBalance: number): Map<string, DebtPayoff> {
+export function debtPayoff(transactions: PayoffTxn[], currentBalance: number, through: string | null = null): Map<string, DebtPayoff> {
   const net = transactions.reduce((s, t) => s + (Number.isFinite(t.amount) ? t.amount : 0), 0);
   const opening = currentBalance - net;
+  const cutoff = through ? new Date(`${through}T23:59:59.999`).getTime() : Infinity;
 
   const open: { id: string; amount: number; left: number }[] = [];
   let credit = 0;
+  // A balance discrepancy is not evidence of a payment.
   if (opening > EPS) open.push({ id: "__opening", amount: opening, left: opening });
-  else if (opening < -EPS) credit = -opening;
 
   const result = new Map<string, { amount: number; left: number }>();
   for (const t of chronological(transactions)) {
+    if (new Date(t.date).getTime() > cutoff) continue;
     if (!Number.isFinite(t.amount) || Math.abs(t.amount) < EPS) continue;
     if (t.amount > 0) {
       const used = Math.min(credit, t.amount);
