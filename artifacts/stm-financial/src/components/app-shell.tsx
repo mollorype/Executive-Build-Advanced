@@ -6,8 +6,10 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase, type Role } from "@/lib/supabase";
 import { makeT, roleLabel, useLang } from "@/lib/app-i18n";
 import {
-  Shield, LayoutDashboard, Users, LogOut, Menu, X, ChevronRight, TrendingUp, History, CreditCard, Receipt, Cylinder, KeyRound, MessageCircle, Wallet, Settings,
+  LayoutDashboard, Users, LogOut, Menu, X, ChevronRight, TrendingUp, History, CreditCard, Receipt, Cylinder, KeyRound, MessageCircle, Wallet, Settings,
 } from "lucide-react";
+
+const stmIcon = `${import.meta.env.BASE_URL}favicon.svg`;
 
 type Props = { children: React.ReactNode };
 
@@ -76,9 +78,7 @@ export default function AppShell({ children }: Props) {
       <aside className="hidden lg:flex w-64 flex-col bg-white border-r border-slate-100 fixed inset-y-0 left-0 z-30">
         <div className="px-5 py-5 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-pale-blue flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 text-pale-blue-foreground" />
-            </div>
+            <img src={stmIcon} alt="Shwe Thazin Moe" className="size-9 shrink-0" />
             <div>
               <p className="text-slate-900 font-bold text-sm leading-tight">STM Financial</p>
               <p className="text-slate-500 text-xs">{t("portal")}</p>
@@ -138,7 +138,8 @@ export default function AppShell({ children }: Props) {
       </aside>
 
       {/* Mobile header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-end">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+        <img src={stmIcon} alt="Shwe Thazin Moe" className="size-7" />
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
