@@ -5,7 +5,10 @@ import TelegramCard from "./components/telegram-card";
 import { CHAT_STRINGS } from "./lib/team-chat-core";
 import { enqueueShift, flushQueue, useOfflineSync, useQueueItemStatus, type LinkedExpensePayload } from "./lib/offlineQueue";
 import { confirmDialog } from "./components/confirm-dialog";
+import stmLogo from "./assets/stm-logo.jpg";
 import "./index.css";
+
+const stmIcon = `${import.meta.env.BASE_URL}favicon.svg`;
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 function n(v: string): number {
@@ -265,10 +268,10 @@ function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
         localStorage.setItem(LANG_KEY, next);
       }}
       aria-label={t(lang, "switchLanguage")}
-      className="flex items-center gap-0.5 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-lg p-0.5 transition-colors"
+      className="flex items-center gap-0.5 bg-slate-200 hover:bg-slate-200 border border-slate-200 rounded-lg p-0.5 transition-colors"
     >
-      <span className={`text-[11px] font-bold rounded px-1.5 py-0.5 ${lang === "en" ? "bg-blue-600 text-white" : "text-gray-600"}`}>EN</span>
-      <span className={`text-[11px] font-bold rounded px-1.5 py-0.5 ${lang === "my" ? "bg-blue-600 text-white" : "text-gray-600"}`}>မြ</span>
+      <span className={`text-[11px] font-bold rounded px-1.5 py-0.5 ${lang === "en" ? "bg-blue-600 text-white" : "text-slate-600"}`}>EN</span>
+      <span className={`text-[11px] font-bold rounded px-1.5 py-0.5 ${lang === "my" ? "bg-blue-600 text-white" : "text-slate-600"}`}>မြ</span>
     </button>
   );
 }
@@ -316,16 +319,16 @@ function saveNewPumpOpen(open: boolean) {
 function FieldLabel({ label, autoHint }: { label: string; autoHint?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{label}</label>
+      <label className="text-[11px] font-bold text-slate-600 tracking-wide">{label}</label>
       {autoHint && (
-        <span className="text-[10px] font-semibold text-blue-300 bg-blue-500/10 rounded px-1.5 py-px leading-tight">{autoHint}</span>
+        <span className="text-[10px] font-semibold text-blue-700 bg-blue-500/10 rounded px-1.5 py-px leading-tight">{autoHint}</span>
       )}
     </div>
   );
 }
 
 /** Text colour for a number box: calculated values are tinted so they read differently from typed ones. */
-const autoText = (isAuto: boolean) => (isAuto ? "text-blue-300" : "text-white");
+const autoText = (isAuto: boolean) => (isAuto ? "text-blue-700" : "text-slate-900");
 
 function GoldInput({
   label, value, onChange, placeholder = "0", readOnly = false, prefix, autoHint
@@ -340,7 +343,7 @@ function GoldInput({
       <FieldLabel label={label} autoHint={autoHint} />
       <div className="relative">
         {prefix && (
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm font-semibold select-none">{prefix}</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-sm font-semibold select-none">{prefix}</span>
         )}
         <input
           type="number"
@@ -352,8 +355,8 @@ function GoldInput({
             "w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none transition-all tabular-nums",
             prefix ? "pl-8" : "",
             readOnly
-              ? "bg-[#0d1117] border-[#30363d] text-gray-500 cursor-default"
-              : `bg-[#0d1117] border-[#30363d] ${autoText(!!autoHint)} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700`,
+              ? "bg-slate-50 border-slate-200 text-slate-600 cursor-default"
+              : `bg-slate-50 border-slate-200 ${autoText(!!autoHint)} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500`,
           ].join(" ")}
         />
       </div>
@@ -459,30 +462,30 @@ function PipaPanel({ items, onChange, lang }: {
   }
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] overflow-hidden">
-      <div className="px-4 py-2.5 flex items-center gap-2 bg-[#1c2433] border-b border-[#30363d]">
-        <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">{t(lang, "pipa")}</span>
-        <span className="ml-auto text-[10px] text-gray-600">{t(lang, "pipaDefaultL")}</span>
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="px-4 py-2.5 flex items-center gap-2 bg-slate-100 border-b border-slate-200">
+        <span className="text-xs font-bold text-amber-700 tracking-wide">{t(lang, "pipa")}</span>
+        <span className="ml-auto text-[10px] text-slate-600">{t(lang, "pipaDefaultL")}</span>
       </div>
 
       {items.length === 0 && (
-        <p className="text-xs text-gray-600 text-center py-5">{t(lang, "noPipa")}</p>
+        <p className="text-xs text-slate-600 text-center py-5">{t(lang, "noPipa")}</p>
       )}
 
       {items.map((item, i) => {
         const containers = n(item.containers);
         return (
-          <div key={i} className="px-4 pt-4 pb-3 border-b border-[#30363d] last:border-0">
+          <div key={i} className="px-4 pt-4 pb-3 border-b border-slate-200 last:border-0">
             <div className="flex items-center gap-2 mb-3">
               <span className={`text-[10px] font-bold text-white rounded px-1.5 py-0.5 ${PIPA_COLORS[item.product]}`}>
                 {item.product}
               </span>
-              <span className="text-xs font-semibold text-gray-500">{t(lang, "entryN", { n: i + 1 })}</span>
+              <span className="text-xs font-semibold text-slate-600">{t(lang, "entryN", { n: i + 1 })}</span>
               <button
                 type="button"
                 onClick={() => remove(i)}
                 aria-label={t(lang, "removePipaN", { n: i + 1 })}
-                className="ml-auto text-gray-600 hover:text-red-400 transition-colors p-0.5"
+                className="ml-auto text-slate-600 hover:text-red-700 transition-colors p-0.5"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -492,11 +495,11 @@ function PipaPanel({ items, onChange, lang }: {
             <div className="grid grid-cols-2 gap-3">
               {/* Product dropdown */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "product")}</label>
+                <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "product")}</label>
                 <select
                   value={item.product}
                   onChange={e => update(i, "product", e.target.value as PipaProduct)}
-                  className="w-full rounded-xl border px-3 py-3 text-sm font-semibold outline-none transition-all bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full rounded-xl border px-3 py-3 text-sm font-semibold outline-none transition-all bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
                   <option value="92">{t(lang, "fuel92")}</option>
                   <option value="95">{t(lang, "fuel95")}</option>
@@ -512,22 +515,22 @@ function PipaPanel({ items, onChange, lang }: {
                   value={item.containers}
                   onChange={e => update(i, "containers", e.target.value)}
                   placeholder="0"
-                  className={`w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none transition-all tabular-nums bg-[#0d1117] border-[#30363d] ${autoText(item.auto === "containers")} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700`}
+                  className={`w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none transition-all tabular-nums bg-slate-50 border-slate-200 ${autoText(item.auto === "containers")} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500`}
                 />
               </div>
               {/* Litres in each P-P (215 unless the staff change it) */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "litersPerPipa")}</label>
+                <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "litersPerPipa")}</label>
                 <input
                   type="number"
                   value={item.liters ?? PIPA_DEFAULT_LITERS}
                   onChange={e => update(i, "liters", e.target.value)}
                   placeholder="215"
                   data-testid="pipa-liters"
-                  className="w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none transition-all tabular-nums bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700"
+                  className="w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none transition-all tabular-nums bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500"
                 />
                 {containers > 0 && (
-                  <p className="text-[10px] text-amber-400 font-semibold">{t(lang, "litersTotal", { l: (containers * pipaLiters(item)).toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
+                  <p className="text-[10px] text-amber-700 font-semibold">{t(lang, "litersTotal", { l: (containers * pipaLiters(item)).toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
                 )}
               </div>
               {/* Price per pipa */}
@@ -556,7 +559,7 @@ function PipaPanel({ items, onChange, lang }: {
         <button
           type="button"
           onClick={add}
-          className="flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 border border-[#30363d] hover:border-amber-500/50 rounded-xl px-3 py-1.5 transition-all"
+          className="flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-700 border border-slate-200 hover:border-amber-500/50 rounded-xl px-3 py-1.5 transition-all"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -564,7 +567,7 @@ function PipaPanel({ items, onChange, lang }: {
           {t(lang, "addPipaEntry")}
         </button>
         {items.length > 0 && (
-          <span className="text-xs font-bold text-amber-400">
+          <span className="text-xs font-bold text-amber-700">
             {t(lang, "totalMMK", { a: fmt(items.reduce((s, item) => s + pipaItemTotal(item), 0)) })}
           </span>
         )}
@@ -590,14 +593,14 @@ function JellyCanPanel({ items, onChange, lang }: {
   const panelTotal = items.reduce((s, item) => s + jellyItemTotal(item), 0);
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] overflow-hidden">
-      <div className="px-4 py-2.5 flex items-center gap-2 bg-[#1c2433] border-b border-[#30363d]">
-        <span className="text-xs font-bold text-teal-400 uppercase tracking-widest">{t(lang, "jellyCan")}</span>
-        <span className="ml-auto text-[10px] text-gray-600">{t(lang, "jellyManual")}</span>
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="px-4 py-2.5 flex items-center gap-2 bg-slate-100 border-b border-slate-200">
+        <span className="text-xs font-bold text-teal-700 tracking-wide">{t(lang, "jellyCan")}</span>
+        <span className="ml-auto text-[10px] text-slate-600">{t(lang, "jellyManual")}</span>
       </div>
 
       {items.length === 0 && (
-        <p className="text-xs text-gray-600 text-center py-5">{t(lang, "noJelly")}</p>
+        <p className="text-xs text-slate-600 text-center py-5">{t(lang, "noJelly")}</p>
       )}
 
       {items.map((item, i) => {
@@ -605,15 +608,15 @@ function JellyCanPanel({ items, onChange, lang }: {
         const litersPerCan = n(item.liters);
         const totalLiters = pieces * litersPerCan;
         return (
-          <div key={i} className="px-4 pt-4 pb-3 border-b border-[#30363d] last:border-0">
+          <div key={i} className="px-4 pt-4 pb-3 border-b border-slate-200 last:border-0">
             <div className="flex items-center gap-2 mb-3">
               <span className={`text-[10px] font-bold text-white rounded px-1.5 py-0.5 ${PIPA_COLORS[item.product]}`}>
                 {item.product}
               </span>
-              <span className="text-xs font-semibold text-gray-500">{t(lang, "entryN", { n: i + 1 })}</span>
+              <span className="text-xs font-semibold text-slate-600">{t(lang, "entryN", { n: i + 1 })}</span>
               <button type="button" onClick={() => remove(i)}
                 aria-label={t(lang, "removeJellyN", { n: i + 1 })}
-                className="ml-auto text-gray-600 hover:text-red-400 transition-colors p-0.5">
+                className="ml-auto text-slate-600 hover:text-red-700 transition-colors p-0.5">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -622,10 +625,10 @@ function JellyCanPanel({ items, onChange, lang }: {
             {/* Row 1: Product + Pieces */}
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "product")}</label>
+                <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "product")}</label>
                 <select value={item.product}
                   onChange={e => update(i, "product", e.target.value as PipaProduct)}
-                  className="w-full rounded-xl border px-3 py-3 text-sm font-semibold outline-none bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                  className="w-full rounded-xl border px-3 py-3 text-sm font-semibold outline-none bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                   <option value="92">{t(lang, "fuel92")}</option>
                   <option value="95">{t(lang, "fuel95")}</option>
                   <option value="PD">{t(lang, "premiumDiesel")}</option>
@@ -637,31 +640,31 @@ function JellyCanPanel({ items, onChange, lang }: {
                 <input type="number" value={item.pieces}
                   onChange={e => update(i, "pieces", e.target.value)}
                   placeholder="0"
-                  className={`w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none tabular-nums bg-[#0d1117] border-[#30363d] ${autoText(item.auto === "pieces")} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700`}
+                  className={`w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none tabular-nums bg-slate-50 border-slate-200 ${autoText(item.auto === "pieces")} focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500`}
                 />
               </div>
             </div>
             {/* Row 2: Liters per can + Price */}
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "litersPerCan")}</label>
+                <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "litersPerCan")}</label>
                 <input type="number" value={item.liters}
                   onChange={e => update(i, "liters", e.target.value)}
                   placeholder="0"
-                  className="w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none tabular-nums bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700"
+                  className="w-full rounded-xl border px-3 py-3 text-base font-semibold outline-none tabular-nums bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500"
                 />
                 {totalLiters > 0 && (
-                  <p className="text-[10px] text-teal-400 font-semibold">{t(lang, "litersTotal", { l: totalLiters.toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
+                  <p className="text-[10px] text-teal-700 font-semibold">{t(lang, "litersTotal", { l: totalLiters.toLocaleString("en-US", { maximumFractionDigits: 2 }) })}</p>
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "pricePerCan")}</label>
+                <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "pricePerCan")}</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm font-semibold select-none">K</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-sm font-semibold select-none">K</span>
                   <input type="number" value={item.price}
                     onChange={e => update(i, "price", e.target.value)}
                     placeholder="0"
-                    className="w-full rounded-xl border pl-8 pr-3 py-3 text-base font-semibold outline-none tabular-nums bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700"
+                    className="w-full rounded-xl border pl-8 pr-3 py-3 text-base font-semibold outline-none tabular-nums bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -677,14 +680,14 @@ function JellyCanPanel({ items, onChange, lang }: {
 
       <div className="px-4 py-3 flex items-center justify-between">
         <button type="button" onClick={add}
-          className="flex items-center gap-1.5 text-xs font-bold text-teal-400 hover:text-teal-300 border border-[#30363d] hover:border-teal-500/50 rounded-xl px-3 py-1.5 transition-all">
+          className="flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-700 border border-slate-200 hover:border-teal-500/50 rounded-xl px-3 py-1.5 transition-all">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           {t(lang, "addJelly")}
         </button>
         {items.length > 0 && (
-          <span className="text-xs font-bold text-teal-400">{t(lang, "totalMMK", { a: fmt(panelTotal) })}</span>
+          <span className="text-xs font-bold text-teal-700">{t(lang, "totalMMK", { a: fmt(panelTotal) })}</span>
         )}
       </div>
     </div>
@@ -716,38 +719,38 @@ function PipaJellySummary({ pipa, jelly, pay, onPay, lang }: {
   ];
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] overflow-hidden" data-testid="pipa-jelly-summary">
-      <div className="px-4 py-2.5 flex items-center justify-between gap-2 bg-[#1c2433] border-b border-[#30363d]">
-        <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">{t(lang, "pjTitle")}</span>
-        <span className="text-sm font-bold text-white tabular-nums">{fmt(total)} MMK</span>
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden" data-testid="pipa-jelly-summary">
+      <div className="px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-100 border-b border-slate-200">
+        <span className="text-xs font-bold text-amber-700 tracking-wide">{t(lang, "pjTitle")}</span>
+        <span className="text-sm font-bold text-slate-900 tabular-nums">{fmt(total)} MMK</span>
       </div>
 
       {/* Breakdown */}
-      <div className="divide-y divide-[#30363d]">
+      <div className="divide-y divide-slate-200">
         {rows.map((r, i) => (
           <div key={i} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2 min-w-0">
               <span className={`text-[10px] font-bold text-white rounded px-1.5 py-0.5 ${PIPA_COLORS[r.product]}`}>{r.product}</span>
-              <span className={`font-semibold ${r.kind === "pipa" ? "text-amber-400" : "text-teal-400"}`}>{t(lang, r.kind === "pipa" ? "pipa" : "jellyCan")}</span>
-              {r.count > 0 && <span className="text-xs text-gray-500">{t(lang, r.kind === "pipa" ? "pjPipaCount" : "pjJellyCount", { c: r.count })}</span>}
+              <span className={`font-semibold ${r.kind === "pipa" ? "text-amber-700" : "text-teal-700"}`}>{t(lang, r.kind === "pipa" ? "pipa" : "jellyCan")}</span>
+              {r.count > 0 && <span className="text-xs text-slate-600">{t(lang, r.kind === "pipa" ? "pjPipaCount" : "pjJellyCount", { c: r.count })}</span>}
             </div>
-            <span className="font-semibold text-gray-200 tabular-nums">{fmt(r.total)}</span>
+            <span className="font-semibold text-slate-800 tabular-nums">{fmt(r.total)}</span>
           </div>
         ))}
-        <div className="px-4 py-2.5 flex items-center justify-between text-sm bg-[#1c2433]/60">
-          <span className="font-bold text-gray-300">{t(lang, "pjSum")}</span>
-          <span className="font-bold text-white tabular-nums">{fmt(total)} MMK</span>
+        <div className="px-4 py-2.5 flex items-center justify-between text-sm bg-slate-100/60">
+          <span className="font-bold text-slate-700">{t(lang, "pjSum")}</span>
+          <span className="font-bold text-slate-900 tabular-nums">{fmt(total)} MMK</span>
         </div>
       </div>
 
       {/* How it was paid */}
-      <div className="px-4 py-3 border-t border-[#30363d] space-y-3">
-        <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "pjPayment")}</p>
+      <div className="px-4 py-3 border-t border-slate-200 space-y-3">
+        <p className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "pjPayment")}</p>
         <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t(lang, "pjPayment")}>
           {modes.map(m => (
             <button key={m.id} type="button" role="radio" aria-checked={pay.mode === m.id}
               onClick={() => onPay({ ...pay, mode: m.id, amount: m.id === pay.mode ? pay.amount : "" })}
-              className={`rounded-xl border px-1.5 py-2 text-[11px] font-bold leading-tight transition-colors ${pay.mode === m.id ? m.on : "border-[#30363d] text-gray-400 hover:text-white"}`}>
+              className={`rounded-xl border px-1.5 py-2 text-[11px] font-bold leading-tight transition-colors ${pay.mode === m.id ? m.on : "border-slate-200 text-slate-600 hover:text-slate-900"}`}>
               {t(lang, m.key)}
             </button>
           ))}
@@ -757,8 +760,8 @@ function PipaJellySummary({ pipa, jelly, pay, onPay, lang }: {
           <div className="space-y-1.5">
             <GoldInput label={t(lang, "pjReceived")} value={pay.amount} onChange={v => onPay({ ...pay, amount: v })} prefix="K" />
             {typed > total
-              ? <p className="text-[11px] text-sky-300">{t(lang, "pjOverHint")}</p>
-              : <p className="text-[11px] font-semibold text-amber-400">{t(lang, "pjUnpaid", { a: money(total - cash) })}</p>}
+              ? <p className="text-[11px] text-sky-700">{t(lang, "pjOverHint")}</p>
+              : <p className="text-[11px] font-semibold text-amber-700">{t(lang, "pjUnpaid", { a: money(total - cash) })}</p>}
           </div>
         )}
         {pay.mode === "advance" && (
@@ -766,23 +769,23 @@ function PipaJellySummary({ pipa, jelly, pay, onPay, lang }: {
         )}
         {pay.mode !== "full" && (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="pj-note" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "pjNote")}</label>
+            <label htmlFor="pj-note" className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "pjNote")}</label>
             <input id="pj-note" type="text" value={pay.note} maxLength={200} onChange={e => onPay({ ...pay, note: e.target.value })}
               placeholder={t(lang, "pjNotePh")}
-              className="w-full rounded-xl border px-3 py-3 text-sm font-medium outline-none bg-[#0d1117] text-white placeholder:text-gray-700 border-[#30363d] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+              className="w-full rounded-xl border px-3 py-3 text-sm font-medium outline-none bg-slate-50 text-slate-900 placeholder:text-slate-500 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
           </div>
         )}
 
-        <div className="flex items-center justify-between rounded-xl bg-[#1c2433] border border-[#30363d] px-3 py-2.5">
-          <span className="text-xs font-semibold text-gray-400">{t(lang, "pjCashIn")}</span>
-          <span data-testid="pj-cash" className={`text-sm font-bold tabular-nums ${cash < total ? "text-amber-400" : cash > total ? "text-sky-300" : "text-emerald-400"}`}>{money(cash)} MMK</span>
+        <div className="flex items-center justify-between rounded-xl bg-slate-100 border border-slate-200 px-3 py-2.5">
+          <span className="text-xs font-semibold text-slate-600">{t(lang, "pjCashIn")}</span>
+          <span data-testid="pj-cash" className={`text-sm font-bold tabular-nums ${cash < total ? "text-amber-700" : cash > total ? "text-sky-700" : "text-emerald-700"}`}>{money(cash)} MMK</span>
         </div>
       </div>
     </div>
   );
 }
 
-// ─── Product card — full-width horizontal row, dark themed ────────────────────
+// ─── Product card — full-width horizontal row ────────────────────
 function ProductCard({ label, badge, accentText, accentBorder, totalAmount, price, liters, auto, total, onTotalAmount, onPrice, onLiters, lang }: {
   label: string; badge: string; accentText: string; accentBorder: string;
   totalAmount: string; price: string; liters: string; auto?: FuelRow["auto"]; total: number;
@@ -790,15 +793,15 @@ function ProductCard({ label, badge, accentText, accentBorder, totalAmount, pric
   lang: Lang;
 }) {
   return (
-    <div className={`bg-[#161b22] rounded-2xl border border-[#30363d] overflow-hidden border-l-4 ${accentBorder}`}>
+    <div className={`bg-white rounded-2xl border border-slate-200 overflow-hidden border-l-4 ${accentBorder}`}>
       <div className="px-5 pt-4 pb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <span className={`text-[11px] font-black px-2 py-0.5 rounded-md bg-white/5 ${accentText}`}>{badge}</span>
-          <span className="text-sm font-bold text-white uppercase tracking-wide">{label}</span>
+          <span className={`text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-100 ${accentText}`}>{badge}</span>
+          <span className="text-sm font-bold text-slate-900 tracking-wide">{label}</span>
         </div>
         {total > 0 && (
           <span className={`text-base font-bold tabular-nums ${accentText}`}>
-            {fmt(total)} <span className="text-gray-600 text-xs font-normal">MMK</span>
+            {fmt(total)} <span className="text-slate-600 text-xs font-normal">MMK</span>
           </span>
         )}
       </div>
@@ -839,12 +842,12 @@ function Fuel92Card({ normal, fresh, newOpen, total, onField, onOpenNew, onClose
 }) {
   const pumpHeader = (label: string, amount: number, close?: () => void) => (
     <div className="px-5 pb-2 flex items-center justify-between gap-2">
-      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{label}</span>
+      <span className="text-[11px] font-bold text-slate-600 tracking-wide">{label}</span>
       <div className="flex items-center gap-2">
-        {amount > 0 && <span className="text-xs font-semibold text-blue-300 tabular-nums">{fmt(amount)}</span>}
+        {amount > 0 && <span className="text-xs font-semibold text-blue-700 tabular-nums">{fmt(amount)}</span>}
         {close && (
           <button type="button" onClick={close} aria-label={t(lang, "closeThing", { x: t(lang, "newPump") })}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-500 hover:text-white hover:bg-white/10 transition-colors">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -855,15 +858,15 @@ function Fuel92Card({ normal, fresh, newOpen, total, onField, onOpenNew, onClose
   );
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] overflow-hidden border-l-4 border-l-blue-500">
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden border-l-4 border-l-blue-500">
       <div className="px-5 pt-4 pb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-white/5 text-blue-400">92</span>
-          <span className="text-sm font-bold text-white uppercase tracking-wide">{t(lang, "fuel92")}</span>
+          <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-100 text-blue-700">92</span>
+          <span className="text-sm font-bold text-slate-900 tracking-wide">{t(lang, "fuel92")}</span>
         </div>
         {total > 0 && (
-          <span className="text-base font-bold tabular-nums text-blue-400">
-            {fmt(total)} <span className="text-gray-600 text-xs font-normal">MMK</span>
+          <span className="text-base font-bold tabular-nums text-blue-700">
+            {fmt(total)} <span className="text-slate-600 text-xs font-normal">MMK</span>
           </span>
         )}
       </div>
@@ -874,7 +877,7 @@ function Fuel92Card({ normal, fresh, newOpen, total, onField, onOpenNew, onClose
         onLiters={v => onField("fuel92", "liters", v)} lang={lang} />
 
       {newOpen ? (
-        <div className="border-t border-[#30363d] pt-3">
+        <div className="border-t border-slate-200 pt-3">
           {pumpHeader(t(lang, "newPump"), n(fresh.totalAmount), onCloseNew)}
           <PumpInputs totalAmount={fresh.totalAmount} price={fresh.price} liters={fresh.liters} auto={fresh.auto}
             onTotalAmount={v => onField("fuel92New", "totalAmount", v)} onPrice={v => onField("fuel92New", "price", v)}
@@ -883,7 +886,7 @@ function Fuel92Card({ normal, fresh, newOpen, total, onField, onOpenNew, onClose
       ) : (
         <div className="px-5 pb-5">
           <button type="button" onClick={onOpenNew}
-            className="w-full py-2.5 rounded-xl border border-dashed border-[#30363d] hover:border-blue-500/60 text-sm font-semibold text-gray-400 hover:text-blue-300 transition-colors">
+            className="w-full py-2.5 rounded-xl border border-dashed border-slate-200 hover:border-blue-500/60 text-sm font-semibold text-slate-600 hover:text-blue-700 transition-colors">
             + {t(lang, "addNewPump")}
           </button>
         </div>
@@ -964,7 +967,7 @@ function ExpensesPanel({ items, onChange, lang }: {
       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
         {/* Name / search combobox */}
         <div className="flex-1 min-w-0 flex flex-col gap-1.5 relative" ref={wrapRef}>
-          <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "expenseName")}</label>
+          <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "expenseName")}</label>
           <div className="relative">
             <input
               type="text"
@@ -973,24 +976,24 @@ function ExpensesPanel({ items, onChange, lang }: {
               onKeyDown={e => e.key === "Enter" && addItem()}
               onFocus={() => { if (hits.length > 0) setShowDrop(true); }}
               placeholder={t(lang, "expenseSearchPh")}
-              className={`w-full rounded-xl border px-3 ${profileId ? "pr-16" : ""} py-3 text-sm font-medium outline-none bg-[#0d1117] text-white placeholder:text-gray-700 transition-colors ${
+              className={`w-full rounded-xl border px-3 ${profileId ? "pr-16" : ""} py-3 text-sm font-medium outline-none bg-slate-50 text-slate-900 placeholder:text-slate-500 transition-colors ${
                 profileId
                   ? "border-blue-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20"
-                  : "border-[#30363d] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  : "border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               }`}
             />
             {profileId && (
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold bg-blue-500/20 text-blue-400 rounded px-1.5 py-0.5 pointer-events-none">
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold bg-blue-500/20 text-blue-700 rounded px-1.5 py-0.5 pointer-events-none">
                 {t(lang, "linked")}
               </span>
             )}
             {searching && !profileId && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs animate-pulse">…</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 text-xs animate-pulse">…</span>
             )}
           </div>
           {showDrop && hits.length > 0 && (
-            <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
-              <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest bg-[#1c2433] border-b border-[#30363d]">
+            <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+              <p className="px-3 py-1.5 text-[10px] font-bold text-slate-600 tracking-wide bg-slate-100 border-b border-slate-200">
                 {t(lang, "debtProfiles")}
               </p>
               {hits.map(h => (
@@ -998,10 +1001,10 @@ function ExpensesPanel({ items, onChange, lang }: {
                   key={h.id}
                   type="button"
                   onMouseDown={() => selectHit(h)}
-                  className="w-full flex items-center justify-between px-3 py-2.5 text-sm hover:bg-[#1c2433] transition-colors text-left border-t border-[#30363d]"
+                  className="w-full flex items-center justify-between px-3 py-2.5 text-sm hover:bg-slate-100 transition-colors text-left border-t border-slate-200"
                 >
-                  <span className="font-semibold text-white">{h.name}</span>
-                  <span className="text-xs text-gray-500 ml-2 shrink-0">{lang === "my" ? RELATION_MY[h.relation] ?? h.relation : h.relation}</span>
+                  <span className="font-semibold text-slate-900">{h.name}</span>
+                  <span className="text-xs text-slate-600 ml-2 shrink-0">{lang === "my" ? RELATION_MY[h.relation] ?? h.relation : h.relation}</span>
                 </button>
               ))}
             </div>
@@ -1011,7 +1014,7 @@ function ExpensesPanel({ items, onChange, lang }: {
         {/* Optional note — saved with the entry (and on the linked profile) instead of only the name.
             Phones: right under the name; sm+: its own full-width row under name / amount / add. */}
         <div className="flex flex-col gap-1.5 sm:order-last sm:basis-full">
-          <label htmlFor="expense-note" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "expenseNote")}</label>
+          <label htmlFor="expense-note" className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "expenseNote")}</label>
           <input
             id="expense-note"
             type="text"
@@ -1020,34 +1023,34 @@ function ExpensesPanel({ items, onChange, lang }: {
             onChange={e => setNote(e.target.value)}
             onKeyDown={e => e.key === "Enter" && addItem()}
             placeholder={t(lang, "expenseNotePh")}
-            className="w-full rounded-xl border px-3 py-3 text-sm font-medium outline-none bg-[#0d1117] text-white placeholder:text-gray-700 border-[#30363d] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-xl border px-3 py-3 text-sm font-medium outline-none bg-slate-50 text-slate-900 placeholder:text-slate-500 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
         <div className="flex gap-2 sm:contents">
         {/* Amount */}
         <div className="flex-1 sm:flex-none sm:w-32 flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{t(lang, "amount")}</label>
+          <label className="text-[11px] font-bold text-slate-600 tracking-wide">{t(lang, "amount")}</label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm font-semibold select-none">K</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-sm font-semibold select-none">K</span>
             <input
               type="number"
               value={amount}
               onChange={e => setAmount(e.target.value)}
               onKeyDown={e => e.key === "Enter" && addItem()}
               placeholder="0"
-              className="w-full rounded-xl border pl-8 pr-3 py-3 text-base font-semibold outline-none tabular-nums bg-[#0d1117] border-[#30363d] text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-700"
+              className="w-full rounded-xl border pl-8 pr-3 py-3 text-base font-semibold outline-none tabular-nums bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-500"
             />
           </div>
         </div>
 
         {/* Add button */}
         <div className="flex flex-col gap-1.5">
-          <label aria-hidden="true" className="text-[11px] font-bold text-transparent uppercase tracking-widest select-none">{t(lang, "add")}</label>
+          <label aria-hidden="true" className="text-[11px] font-bold text-transparent tracking-wide select-none">{t(lang, "add")}</label>
           <button
             type="button"
             onClick={addItem}
-            className="h-[50px] px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-all active:scale-95 flex items-center gap-1.5"
+            className="h-[50px] px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-colors flex items-center gap-1.5"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -1061,7 +1064,7 @@ function ExpensesPanel({ items, onChange, lang }: {
       {/* Linked profile: payment/debt toggle */}
       {profileId && (
         <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-3 py-2.5 space-y-2">
-          <p className="text-[11px] font-bold text-blue-400">{t(lang, "linkedToDebt")}</p>
+          <p className="text-[11px] font-bold text-blue-700">{t(lang, "linkedToDebt")}</p>
           <div className="flex gap-2">
             <button
               type="button"
@@ -1069,7 +1072,7 @@ function ExpensesPanel({ items, onChange, lang }: {
               className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                 txnType === "debt"
                   ? "bg-red-500 text-white border-red-500"
-                  : "bg-transparent text-gray-500 border-[#30363d] hover:text-gray-300"
+                  : "bg-transparent text-slate-600 border-slate-200 hover:text-slate-700"
               }`}
             >
               {t(lang, "addDebtIncrease")}
@@ -1080,7 +1083,7 @@ function ExpensesPanel({ items, onChange, lang }: {
               className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                 txnType === "payment"
                   ? "bg-emerald-500 text-white border-emerald-500"
-                  : "bg-transparent text-gray-500 border-[#30363d] hover:text-gray-300"
+                  : "bg-transparent text-slate-600 border-slate-200 hover:text-slate-700"
               }`}
             >
               {t(lang, "paymentReduce")}
@@ -1091,31 +1094,31 @@ function ExpensesPanel({ items, onChange, lang }: {
 
       {/* Item list */}
       {items.length > 0 && (
-        <div className="rounded-xl border border-[#30363d] overflow-hidden">
+        <div className="rounded-xl border border-slate-200 overflow-hidden">
           {items.map((item, idx) => (
-            <div key={idx} className={["flex items-center justify-between px-4 py-2.5 text-sm bg-[#161b22]", idx > 0 ? "border-t border-[#30363d]" : ""].join(" ")}>
+            <div key={idx} className={["flex items-center justify-between px-4 py-2.5 text-sm bg-white", idx > 0 ? "border-t border-slate-200" : ""].join(" ")}>
               <div className="flex items-center gap-2 min-w-0">
                 <div className="min-w-0">
-                  <span className="block font-medium text-gray-300 truncate">{item.name}</span>
-                  {item.note && <span className="block text-[11px] text-gray-500 truncate">{item.note}</span>}
+                  <span className="block font-medium text-slate-700 truncate">{item.name}</span>
+                  {item.note && <span className="block text-[11px] text-slate-600 truncate">{item.note}</span>}
                 </div>
                 {item.profileId && (
                   <span className={`text-[9px] font-bold rounded px-1 py-0.5 shrink-0 ${
-                    item.txnType === "debt" ? "bg-red-500/20 text-red-400" : "bg-emerald-500/20 text-emerald-400"
+                    item.txnType === "debt" ? "bg-red-500/20 text-red-700" : "bg-emerald-500/20 text-emerald-700"
                   }`}>
                     {item.txnType === "debt" ? t(lang, "debtTag") : t(lang, "payTag")}
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <span className={`font-semibold tabular-nums ${item.txnType === "payment" ? "text-emerald-400" : "text-red-400"}`}>
+                <span className={`font-semibold tabular-nums ${item.txnType === "payment" ? "text-emerald-700" : "text-red-700"}`}>
                   {item.txnType === "payment" ? "+" : "−"}{fmt(n(item.amount))} MMK
                 </span>
                 <button
                   type="button"
                   onClick={() => removeItem(idx)}
                   aria-label={t(lang, "removeThing", { x: item.name })}
-                  className="w-6 h-6 flex items-center justify-center rounded-full bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+                  className="w-6 h-6 flex items-center justify-center rounded-full bg-red-500/10 text-red-700 hover:bg-red-500/20 transition-colors"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1124,17 +1127,17 @@ function ExpensesPanel({ items, onChange, lang }: {
               </div>
             </div>
           ))}
-          <div className="bg-[#1c2433] border-t border-[#30363d] px-4 py-2.5 space-y-1">
+          <div className="bg-slate-100 border-t border-slate-200 px-4 py-2.5 space-y-1">
             {totalIncome > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{t(lang, "income")}</span>
-                <span className="text-sm font-bold text-emerald-400 tabular-nums">+{fmt(totalIncome)} MMK</span>
+                <span className="text-xs font-bold text-emerald-600 tracking-wider">{t(lang, "income")}</span>
+                <span className="text-sm font-bold text-emerald-700 tabular-nums">+{fmt(totalIncome)} MMK</span>
               </div>
             )}
             {totalCosts > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t(lang, "costs")}</span>
-                <span className="text-sm font-bold text-red-400 tabular-nums">−{fmt(totalCosts)} MMK</span>
+                <span className="text-xs font-bold text-slate-600 tracking-wider">{t(lang, "costs")}</span>
+                <span className="text-sm font-bold text-red-700 tabular-nums">−{fmt(totalCosts)} MMK</span>
               </div>
             )}
           </div>
@@ -1146,8 +1149,8 @@ function ExpensesPanel({ items, onChange, lang }: {
 
 // ─── Login screen ─────────────────────────────────────────────────────────────
 const MIN_STAFF_PASSWORD = 6;
-const LOGIN_FIELD_CLS = "w-full bg-[#0d1117] border border-[#30363d] rounded-xl px-4 py-3 text-base sm:text-sm font-medium text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-gray-700";
-const LOGIN_LABEL_CLS = "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5";
+const LOGIN_FIELD_CLS = "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-slate-500";
+const LOGIN_LABEL_CLS = "block text-xs font-semibold text-slate-600 tracking-wider mb-1.5";
 
 type LoginStep = "email" | "password" | "create";
 
@@ -1220,7 +1223,7 @@ function LoginScreen({ onSignedIn, onDenied, lang, setLang }: {
 
   const eye = (
     <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? t(lang, "hidePw") : t(lang, "showPw")}
-      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white p-1">
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 p-1">
       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         {show
           ? <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A9.5 9.5 0 0112 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.6M6.1 6.1C4.2 7.4 2.8 9.4 2 12c1 2.5 5 7 10 7 1.7 0 3.3-.5 4.6-1.3" />
@@ -1230,25 +1233,21 @@ function LoginScreen({ onSignedIn, onDenied, lang, setLang }: {
   );
 
   return (
-    <div className="min-h-screen bg-[#0f111a] flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 pt-16 pb-8">
       <div className="absolute top-4 right-4">
         <LangToggle lang={lang} setLang={setLang} />
       </div>
       <div className="mb-8 text-center">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-blue-600/20 mb-4">
-          <svg className="w-10 h-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z" />
-          </svg>
-        </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">STM <span className="text-blue-400">Daily</span></h1>
-        <p className="text-sm text-gray-500 mt-1">{t(lang, "appTagline")}</p>
+        <img src={stmLogo} alt="Shwe Thazin Moe" width={1200} height={670} className="mx-auto mb-4 h-auto w-52 rounded-2xl" />
+        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">STM Daily</h1>
+        <p className="text-sm text-slate-600 mt-1">{t(lang, "appTagline")}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="w-full max-w-sm bg-[#161b22] rounded-2xl border border-[#30363d] p-6 sm:p-8">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
         {step === "email" ? (
           <>
-            <h2 className="text-lg font-bold text-white mb-1">{t(lang, "signInTitle")}</h2>
-            <p className="text-sm text-gray-500 mb-6">{t(lang, "loginIntro")}</p>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">{t(lang, "signInTitle")}</h2>
+            <p className="text-sm text-slate-600 mb-6">{t(lang, "loginIntro")}</p>
 
             <label htmlFor="login-email" className={LOGIN_LABEL_CLS}>{t(lang, "workEmail")}</label>
             <input
@@ -1265,15 +1264,15 @@ function LoginScreen({ onSignedIn, onDenied, lang, setLang }: {
           </>
         ) : (
           <>
-            <h2 className="text-lg font-bold text-white mb-1">{t(lang, step === "create" ? "createPassword" : "enterPassword")}</h2>
-            <p className="text-sm text-gray-500 mb-5">
+            <h2 className="text-lg font-bold text-slate-900 mb-1">{t(lang, step === "create" ? "createPassword" : "enterPassword")}</h2>
+            <p className="text-sm text-slate-600 mb-5">
               {step === "create" ? t(lang, "firstTimeHelp", { n: MIN_STAFF_PASSWORD }) : t(lang, "welcomeBack")}
             </p>
 
-            <div className="flex items-center justify-between gap-2 bg-[#0d1117] border border-[#30363d] rounded-xl px-4 py-2.5 mb-4">
-              <span className="text-sm text-gray-300 truncate">{mail}</span>
+            <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 mb-4">
+              <span className="text-sm text-slate-700 truncate">{mail}</span>
               <button type="button" onClick={() => { setStep("email"); setError(""); setPassword(""); setConfirmPw(""); }}
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 shrink-0">{t(lang, "change")}</button>
+                className="text-xs font-semibold text-blue-700 hover:text-blue-700 shrink-0">{t(lang, "change")}</button>
             </div>
 
             <label htmlFor="login-password" className={LOGIN_LABEL_CLS}>{t(lang, "password")}</label>
@@ -1308,21 +1307,21 @@ function LoginScreen({ onSignedIn, onDenied, lang, setLang }: {
           </>
         )}
 
-        {error && <p role="alert" className="text-xs text-red-400 mt-2">{error}</p>}
+        {error && <p role="alert" className="text-xs text-red-700 mt-2">{error}</p>}
 
         <button
           type="submit"
           disabled={busy}
-          className="mt-5 w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-2xl py-4 text-base transition-all active:scale-[0.98]"
+          className="mt-5 w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-2xl py-4 text-base transition-colors"
         >
           {busy && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
           {step === "email" ? t(lang, "continueBtn") : step === "create" ? t(lang, "savePwSignIn") : t(lang, "signIn")}
         </button>
         {step === "password" && (
-          <p className="text-xs text-gray-600 mt-3 text-center">{t(lang, "forgotPw")}</p>
+          <p className="text-xs text-slate-600 mt-3 text-center">{t(lang, "forgotPw")}</p>
         )}
       </form>
-      <p className="text-xs text-gray-700 mt-6">{t(lang, "confidential")}</p>
+      <p className="text-xs text-slate-500 mt-6">{t(lang, "confidential")}</p>
     </div>
   );
 }
@@ -1330,10 +1329,10 @@ function LoginScreen({ onSignedIn, onDenied, lang, setLang }: {
 // ─── Checking screen ──────────────────────────────────────────────────────────
 function CheckingScreen({ lang }: { lang: Lang }) {
   return (
-    <div className="min-h-screen bg-[#0f111a] flex items-center justify-center">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center">
       <div className="text-center">
-        <div className="w-12 h-12 border-4 border-[#30363d] border-t-blue-500 rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-gray-400 font-semibold">{t(lang, "verifying")}</p>
+        <div className="w-12 h-12 border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-slate-600 font-semibold">{t(lang, "verifying")}</p>
       </div>
     </div>
   );
@@ -1342,20 +1341,20 @@ function CheckingScreen({ lang }: { lang: Lang }) {
 // ─── Access Denied screen ─────────────────────────────────────────────────────
 function DeniedScreen({ email, onBack, lang }: { email: string; onBack: () => void; lang: Lang }) {
   return (
-    <div className="min-h-screen bg-[#0f111a] flex flex-col items-center justify-center px-4 text-center">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 text-center">
       <div className="w-20 h-20 rounded-3xl bg-red-500/10 flex items-center justify-center mb-6">
-        <svg className="w-10 h-10 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-10 h-10 text-red-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
         </svg>
       </div>
-      <h1 className="text-3xl font-bold text-white mb-2">{t(lang, "accessNotGranted")}</h1>
-      <p className="text-gray-500 text-sm mb-1">
-        {tBold(lang, "notOnList", "email", email, "font-semibold text-gray-300")}
+      <h1 className="text-3xl font-bold text-slate-900 mb-2">{t(lang, "accessNotGranted")}</h1>
+      <p className="text-slate-600 text-sm mb-1">
+        {tBold(lang, "notOnList", "email", email, "font-semibold text-slate-700")}
       </p>
-      <p className="text-gray-600 text-sm mb-8">{t(lang, "contactManager")}</p>
+      <p className="text-slate-600 text-sm mb-8">{t(lang, "contactManager")}</p>
       <button
         onClick={onBack}
-        className="bg-[#161b22] border border-[#30363d] hover:border-gray-500 text-gray-300 hover:text-white font-bold rounded-xl px-8 py-3 text-sm transition-colors"
+        className="bg-white border border-slate-200 hover:border-slate-400 text-slate-700 hover:text-slate-900 font-bold rounded-xl px-8 py-3 text-sm transition-colors"
       >
         {t(lang, "tryDifferent")}
       </button>
@@ -1436,26 +1435,22 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
   async function closeNewPump() {
     const r = form.fuel92New;
     if ((n(r.totalAmount) > 0 || n(r.liters) > 0)
-        && !(await confirmDialog(t(lang, "closeNewPumpQ"), { lang, theme: "dark", danger: true, confirmLabel: lang === "my" ? "ပိတ်ရန်" : "Close" }))) return;
+        && !(await confirmDialog(t(lang, "closeNewPumpQ"), { lang, theme: "light", danger: true, confirmLabel: lang === "my" ? "ပိတ်ရန်" : "Close" }))) return;
     saveNewPumpOpen(false);
     // Clear it, so nothing hidden is ever counted; keep the price for next time.
     setForm(f => ({ ...f, fuel92NewOpen: false, fuel92New: { ...EMPTY.fuel92New, price: f.fuel92New.price } }));
   }
 
   return (
-    <div className="min-h-screen bg-[#0f111a]">
+    <div className="min-h-screen bg-slate-50">
       {/* Phones: two rows (identity + language, then date + actions) so nothing
           forces the page wider than the screen. md+: one row as before. */}
-      <div className="sticky top-0 z-10 bg-[#0f111a]/95 backdrop-blur border-b border-[#30363d] px-4 py-3 flex flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
+      <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
         <div className="flex items-center gap-3 min-w-0 md:flex-1">
-          <div className="w-8 h-8 rounded-lg bg-blue-600/20 flex items-center justify-center shrink-0">
-            <svg className="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z" />
-            </svg>
-          </div>
+          <img src={stmIcon} alt="" className="size-8 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-gray-500 font-semibold uppercase tracking-widest">STM Daily</p>
-            <p className="text-sm font-bold text-white capitalize truncate">{t(lang, "shiftReportOf", { name: employeeName })}</p>
+            <p className="text-xs text-slate-600 font-semibold tracking-wide">STM Daily</p>
+            <p className="text-sm font-bold text-slate-900 capitalize truncate">{t(lang, "shiftReportOf", { name: employeeName })}</p>
           </div>
           <div className="shrink-0">
             <LangToggle lang={lang} setLang={setLang} />
@@ -1467,13 +1462,13 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
             value={form.shiftDate}
             onChange={e => setForm(f => ({ ...f, shiftDate: e.target.value }))}
             aria-label={t(lang, "shiftDateTime")}
-            className="flex-1 min-w-[10rem] md:flex-none text-xs text-gray-400 bg-[#161b22] border border-[#30363d] hover:border-gray-500 focus:border-blue-500 focus:outline-none rounded-lg px-2 py-1.5 cursor-pointer"
+            className="flex-1 min-w-[10rem] md:flex-none text-xs text-slate-600 bg-white border border-slate-200 hover:border-slate-400 focus:border-blue-500 focus:outline-none rounded-lg px-2 py-1.5 cursor-pointer"
           />
           <button
             type="button"
             onClick={onBack}
             aria-label={t(lang, "switchMode")}
-            className="shrink-0 whitespace-nowrap text-xs text-gray-500 hover:text-white font-semibold border border-[#30363d] hover:border-gray-500 rounded-lg px-2.5 py-1.5 transition-colors"
+            className="shrink-0 whitespace-nowrap text-xs text-slate-600 hover:text-slate-900 font-semibold border border-slate-200 hover:border-slate-400 rounded-lg px-2.5 py-1.5 transition-colors"
           >
             <span className="md:hidden">{t(lang, "modeShort")}</span>
             <span className="hidden md:inline">{t(lang, "switchModeLong")}</span>
@@ -1481,7 +1476,7 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
           <button
             type="button"
             onClick={onLogout}
-            className="shrink-0 whitespace-nowrap text-xs text-gray-500 hover:text-white font-semibold border border-[#30363d] hover:border-gray-500 rounded-lg px-2.5 py-1.5 transition-colors"
+            className="shrink-0 whitespace-nowrap text-xs text-slate-600 hover:text-slate-900 font-semibold border border-slate-200 hover:border-slate-400 rounded-lg px-2.5 py-1.5 transition-colors"
           >
             {t(lang, "switchUser")}
           </button>
@@ -1490,15 +1485,15 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
 
       <form onSubmit={handleSubmit} className="max-w-2xl mx-auto px-4 py-6 space-y-4">
         <div>
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">{t(lang, "fuelProducts")}</h3>
+          <h3 className="text-xs font-bold text-slate-600 tracking-wide mb-3">{t(lang, "fuelProducts")}</h3>
           {/* Fuel rows — full-width vertical stack */}
           <div className="space-y-3">
             <Fuel92Card normal={form.fuel92} fresh={form.fuel92New} newOpen={form.fuel92NewOpen} total={t92}
               onField={setFuelField} onOpenNew={openNewPump} onCloseNew={closeNewPump} lang={lang} />
-            <ProductCard label={t(lang, "fuel95")} badge="95" accentText="text-emerald-400" accentBorder="border-l-emerald-500"
+            <ProductCard label={t(lang, "fuel95")} badge="95" accentText="text-emerald-700" accentBorder="border-l-emerald-500"
               totalAmount={form.fuel95.totalAmount} price={form.fuel95.price} liters={form.fuel95.liters} auto={form.fuel95.auto} total={t95}
               onTotalAmount={v => setFuelField("fuel95", "totalAmount", v)} onPrice={v => setFuelField("fuel95", "price", v)} onLiters={v => setFuelField("fuel95", "liters", v)} lang={lang} />
-            <ProductCard label={t(lang, "premiumDiesel")} badge="PD" accentText="text-purple-400" accentBorder="border-l-purple-500"
+            <ProductCard label={t(lang, "premiumDiesel")} badge="PD" accentText="text-purple-700" accentBorder="border-l-purple-500"
               totalAmount={form.premiumDiesel.totalAmount} price={form.premiumDiesel.price} liters={form.premiumDiesel.liters} auto={form.premiumDiesel.auto} total={tPD}
               onTotalAmount={v => setFuelField("premiumDiesel", "totalAmount", v)} onPrice={v => setFuelField("premiumDiesel", "price", v)} onLiters={v => setFuelField("premiumDiesel", "liters", v)} lang={lang} />
           </div>
@@ -1514,13 +1509,13 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
               onPay={p => setForm(f => ({ ...f, pipaJellyPay: p }))} />
 
             {/* Diesel — cash only */}
-            <div className="bg-[#161b22] rounded-2xl border border-[#30363d] border-l-4 border-l-orange-500 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200 border-l-4 border-l-orange-500 overflow-hidden">
               <div className="px-5 pt-4 pb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-white/5 text-orange-400">D</span>
-                  <span className="text-sm font-bold text-white uppercase tracking-wide">{t(lang, "diesel")}</span>
+                  <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-100 text-orange-700">D</span>
+                  <span className="text-sm font-bold text-slate-900 tracking-wide">{t(lang, "diesel")}</span>
                 </div>
-                {tD > 0 && <span className="text-base font-bold tabular-nums text-orange-400">{fmt(tD)} <span className="text-gray-600 text-xs font-normal">MMK</span></span>}
+                {tD > 0 && <span className="text-base font-bold tabular-nums text-orange-700">{fmt(tD)} <span className="text-slate-600 text-xs font-normal">MMK</span></span>}
               </div>
               <div className="px-5 pb-5 grid grid-cols-2 gap-4">
                 <GoldInput label={t(lang, "cashAmount")} value={form.diesel.cash} onChange={v => setForm(f => ({ ...f, diesel: { ...f.diesel, cash: v } }))} prefix="K" />
@@ -1531,38 +1526,38 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
         </div>
 
         {/* Grand Total */}
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-5">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "grandTotalLabel")}</p>
-          <p className="text-3xl font-bold mt-1.5 text-white tabular-nums">{fmt(grandTotal)} <span className="text-base font-normal text-gray-500">MMK</span></p>
+        <div className="bg-white border border-slate-200 rounded-2xl p-5">
+          <p className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "grandTotalLabel")}</p>
+          <p className="text-3xl font-bold mt-1.5 text-slate-900 tabular-nums">{fmt(grandTotal)} <span className="text-base font-normal text-slate-600">MMK</span></p>
         </div>
 
         {/* Cash Summary */}
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-5 space-y-4">
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "cashSummary")}</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <h3 className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "cashSummary")}</h3>
 
           {/* Expenses — itemized */}
           <div>
-            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">{t(lang, "operationalExpenses")}</p>
+            <p className="text-xs font-semibold text-slate-600 tracking-wider mb-2">{t(lang, "operationalExpenses")}</p>
             <ExpensesPanel items={form.expenses} onChange={items => setForm(f => ({ ...f, expenses: items }))} lang={lang} />
           </div>
 
           {pjAdjust !== 0 && (
-            <div className="flex items-center justify-between rounded-xl px-4 py-2.5 border border-[#30363d]">
-              <span className="text-xs font-semibold text-gray-400">{t(lang, pjAdjust < 0 ? "pjUnpaidLine" : "pjAdvanceLine")}</span>
-              <span className={`text-sm font-bold tabular-nums ${pjAdjust < 0 ? "text-amber-400" : "text-sky-300"}`}>{pjAdjust < 0 ? "−" : "+"}{fmt(Math.abs(pjAdjust))} MMK</span>
+            <div className="flex items-center justify-between rounded-xl px-4 py-2.5 border border-slate-200">
+              <span className="text-xs font-semibold text-slate-600">{t(lang, pjAdjust < 0 ? "pjUnpaidLine" : "pjAdvanceLine")}</span>
+              <span className={`text-sm font-bold tabular-nums ${pjAdjust < 0 ? "text-amber-700" : "text-sky-700"}`}>{pjAdjust < 0 ? "−" : "+"}{fmt(Math.abs(pjAdjust))} MMK</span>
             </div>
           )}
-          <div className="flex items-center justify-between bg-[#1c2433] rounded-xl px-4 py-2.5 border border-[#30363d]">
-            <span className="text-xs font-semibold text-gray-400">{t(lang, "netExpected")}</span>
-            <span className="text-sm font-bold text-white tabular-nums">{fmt(netExpected)} MMK</span>
+          <div className="flex items-center justify-between bg-slate-100 rounded-xl px-4 py-2.5 border border-slate-200">
+            <span className="text-xs font-semibold text-slate-600">{t(lang, "netExpected")}</span>
+            <span className="text-sm font-bold text-slate-900 tabular-nums">{fmt(netExpected)} MMK</span>
           </div>
           <GoldInput label={t(lang, "actualCash")} value={form.actualCash} onChange={v => setForm(f => ({ ...f, actualCash: v }))} placeholder="0" prefix="K" />
           <div className={["flex items-center justify-between rounded-xl px-4 py-3 border",
-            difference === 0 ? "bg-[#1c2433] border-[#30363d]" : difference > 0 ? "bg-emerald-500/10 border-emerald-500/30" : "bg-red-500/10 border-red-500/30"
+            difference === 0 ? "bg-slate-100 border-slate-200" : difference > 0 ? "bg-emerald-500/10 border-emerald-500/30" : "bg-red-500/10 border-red-500/30"
           ].join(" ")}>
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">{t(lang, "difference")}</span>
+            <span className="text-xs font-bold tracking-wider text-slate-600">{t(lang, "difference")}</span>
             <span className={["text-base font-bold tabular-nums",
-              difference === 0 ? "text-gray-400" : difference > 0 ? "text-emerald-400" : "text-red-400"
+              difference === 0 ? "text-slate-600" : difference > 0 ? "text-emerald-700" : "text-red-700"
             ].join(" ")}>
               {form.actualCash ? fmtSigned(difference) : "—"}
             </span>
@@ -1570,7 +1565,7 @@ function ShiftForm({ employeeName, onSubmit, onLogout, onBack, lang, setLang, in
         </div>
 
         <button type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl py-4 text-base transition-all active:scale-[0.98] mt-2">
+          className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl py-4 text-base transition-colors mt-2">
           {t(lang, "reviewSubmit")}
         </button>
       </form>
@@ -1605,39 +1600,39 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
     ...(pumps92.length > 1
       ? pumps92.map(p => ({
           label: `${t(lang, "fuel92")} · ${t(lang, p.key === "new" ? "newPump" : "normalPump")}`,
-          liters: fuelRowLiters(p.row), price: p.row.price, total: n(p.row.totalAmount), color: "text-blue-400",
+          liters: fuelRowLiters(p.row), price: p.row.price, total: n(p.row.totalAmount), color: "text-blue-700",
         }))
-      : [{ label: t(lang, "fuel92"), liters: l92, price: form.fuel92.price, total: t92, color: "text-blue-400" }]),
-    { label: t(lang, "fuel95"),        liters: l95,  price: form.fuel95.price,         total: t95,   color: "text-emerald-400" },
-    { label: t(lang, "premiumDiesel"), liters: lPD,  price: form.premiumDiesel.price,  total: tPD,   color: "text-purple-400" },
+      : [{ label: t(lang, "fuel92"), liters: l92, price: form.fuel92.price, total: t92, color: "text-blue-700" }]),
+    { label: t(lang, "fuel95"),        liters: l95,  price: form.fuel95.price,         total: t95,   color: "text-emerald-700" },
+    { label: t(lang, "premiumDiesel"), liters: lPD,  price: form.premiumDiesel.price,  total: tPD,   color: "text-purple-700" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0f111a]">
-      <div className="sticky top-0 z-10 bg-[#0f111a]/95 backdrop-blur border-b border-[#30363d] px-4 py-3 flex items-center gap-3">
-        <button onClick={onBack} className="text-gray-400 hover:text-white text-sm font-semibold flex items-center gap-1 transition-colors">{t(lang, "back")}</button>
-        <p className="text-sm font-bold text-white mx-auto">{t(lang, "reviewSubmission")}</p>
+    <div className="min-h-screen bg-slate-50">
+      <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+        <button onClick={onBack} className="text-slate-600 hover:text-slate-900 text-sm font-semibold flex items-center gap-1 transition-colors">{t(lang, "back")}</button>
+        <p className="text-sm font-bold text-slate-900 mx-auto">{t(lang, "reviewSubmission")}</p>
         <div className="w-14" />
       </div>
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-5 flex items-center gap-3">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-600/20 flex items-center justify-center">
-            <span className="text-lg font-bold text-blue-400">{employeeName[0].toUpperCase()}</span>
+            <span className="text-lg font-bold text-blue-700">{employeeName[0].toUpperCase()}</span>
           </div>
           <div>
-            <p className="font-bold text-white capitalize">{employeeName}</p>
-            <p className="text-xs text-gray-500">{email} · {(form.shiftDate ? new Date(form.shiftDate) : new Date()).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+            <p className="font-bold text-slate-900 capitalize">{employeeName}</p>
+            <p className="text-xs text-slate-600">{email} · {(form.shiftDate ? new Date(form.shiftDate) : new Date()).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
           </div>
         </div>
 
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#30363d]"><h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "products")}</h3></div>
-          <div className="divide-y divide-[#30363d]">
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200"><h3 className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "products")}</h3></div>
+          <div className="divide-y divide-slate-200">
             {rows.map(r => r.total > 0 && (
               <div key={r.label} className="px-4 py-3 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-white">{r.label}</p>
-                  <p className="text-xs text-gray-400">{t(lang, "litersAtPrice", { l: r.liters.toLocaleString("en-US", { maximumFractionDigits: 2 }), p: fmt(n(r.price)) })}</p>
+                  <p className="text-sm font-semibold text-slate-900">{r.label}</p>
+                  <p className="text-xs text-slate-600">{t(lang, "litersAtPrice", { l: r.liters.toLocaleString("en-US", { maximumFractionDigits: 2 }), p: fmt(n(r.price)) })}</p>
                 </div>
                 <p className={`text-sm font-bold ${r.color}`}>{fmt(r.total)} MMK</p>
               </div>
@@ -1650,16 +1645,16 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
               return (
                 <div key={`pipa-${i}`} className="px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-white">
-                      {t(lang, "pipa")} · <span className="text-amber-400">{t(lang, PRODUCT_KEY[item.product])}</span>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {t(lang, "pipa")} · <span className="text-amber-700">{t(lang, PRODUCT_KEY[item.product])}</span>
                     </p>
                     {containers > 0 && (
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-600">
                         {t(lang, "containersLine", { c: containers, l: (containers * pipaLiters(item)).toLocaleString("en-US", { maximumFractionDigits: 2 }), p: fmt(price) })}
                       </p>
                     )}
                   </div>
-                  <p className="text-sm font-bold text-amber-400">{fmt(total)} MMK</p>
+                  <p className="text-sm font-bold text-amber-700">{fmt(total)} MMK</p>
                 </div>
               );
             })}
@@ -1673,35 +1668,35 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
               return (
                 <div key={`jelly-${i}`} className="px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-white">
-                      {t(lang, "jellyCan")} · <span className="text-teal-400">{t(lang, PRODUCT_KEY[item.product])}</span>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {t(lang, "jellyCan")} · <span className="text-teal-700">{t(lang, PRODUCT_KEY[item.product])}</span>
                     </p>
                     {pieces > 0 && (
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-600">
                         {t(lang, "jellyLine", { c: pieces, lpc: litersPerCan, l: totalLiters.toLocaleString("en-US", { maximumFractionDigits: 2 }), p: fmt(price) })}
                       </p>
                     )}
                   </div>
-                  <p className="text-sm font-bold text-teal-400">{fmt(total)} MMK</p>
+                  <p className="text-sm font-bold text-teal-700">{fmt(total)} MMK</p>
                 </div>
               );
             })}
             {tPipa + tJelly > 0 && (
               <div className="px-4 py-3 flex items-start justify-between gap-3" data-testid="review-pj-payment">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white">{t(lang, "pjPayment")} · {t(lang, pjPay?.mode === "partial" ? "pjPartial" : pjPay?.mode === "advance" ? "pjAdvance" : "pjFull")}</p>
-                  {pjPay && pjPay.mode !== "full" && pjPay.note.trim() && <p className="text-xs text-gray-400 break-words">{pjPay.note.trim()}</p>}
+                  <p className="text-sm font-semibold text-slate-900">{t(lang, "pjPayment")} · {t(lang, pjPay?.mode === "partial" ? "pjPartial" : pjPay?.mode === "advance" ? "pjAdvance" : "pjFull")}</p>
+                  {pjPay && pjPay.mode !== "full" && pjPay.note.trim() && <p className="text-xs text-slate-600 break-words">{pjPay.note.trim()}</p>}
                 </div>
-                <p className="text-sm font-bold text-gray-200 tabular-nums whitespace-nowrap">{fmt(pipaJellyCash(tPipa + tJelly, pjPay))} MMK</p>
+                <p className="text-sm font-bold text-slate-800 tabular-nums whitespace-nowrap">{fmt(pipaJellyCash(tPipa + tJelly, pjPay))} MMK</p>
               </div>
             )}
             {tD > 0 && (
               <div className="px-4 py-3 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-white">{t(lang, "diesel")}</p>
-                  <p className="text-xs text-gray-400">{t(lang, "cashOnly", { p: fmt(n(form.diesel.price)) })}</p>
+                  <p className="text-sm font-semibold text-slate-900">{t(lang, "diesel")}</p>
+                  <p className="text-xs text-slate-600">{t(lang, "cashOnly", { p: fmt(n(form.diesel.price)) })}</p>
                 </div>
-                <p className="text-sm font-bold text-orange-400">{fmt(tD)} MMK</p>
+                <p className="text-sm font-bold text-orange-700">{fmt(tD)} MMK</p>
               </div>
             )}
           </div>
@@ -1709,13 +1704,13 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
 
         {/* Expenses breakdown */}
         {form.expenses.length > 0 && (
-          <div className="bg-[#161b22] border border-[#30363d] rounded-2xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#30363d]"><h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "expenses")}</h3></div>
-            <div className="divide-y divide-[#30363d]">
+          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-200"><h3 className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "expenses")}</h3></div>
+            <div className="divide-y divide-slate-200">
               {form.expenses.map((exp, idx) => (
                 <div key={idx} className="px-4 py-3 flex justify-between gap-3 text-sm">
-                  <span className="text-gray-400 min-w-0">{exp.name}{exp.note && <span className="block text-[11px] text-gray-500 break-words">{exp.note}</span>}</span>
-                  <span className={`font-semibold ${exp.txnType === "payment" ? "text-emerald-400" : "text-red-400"}`}>
+                  <span className="text-slate-600 min-w-0">{exp.name}{exp.note && <span className="block text-[11px] text-slate-600 break-words">{exp.note}</span>}</span>
+                  <span className={`font-semibold ${exp.txnType === "payment" ? "text-emerald-700" : "text-red-700"}`}>
                     {exp.txnType === "payment" ? "+" : "−"}{fmt(n(exp.amount))} MMK
                   </span>
                 </div>
@@ -1724,30 +1719,30 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
           </div>
         )}
 
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#30363d]"><h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "cashSummary")}</h3></div>
-          <div className="divide-y divide-[#30363d]">
-            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, "grandTotalShort")}</span><span className="font-bold text-white tabular-nums">{fmt(grandTotal)} MMK</span></div>
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200"><h3 className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "cashSummary")}</h3></div>
+          <div className="divide-y divide-slate-200">
+            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, "grandTotalShort")}</span><span className="font-bold text-slate-900 tabular-nums">{fmt(grandTotal)} MMK</span></div>
             {totalIncome > 0 && (
-              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, "paymentIncome")}</span><span className="font-semibold text-emerald-400 tabular-nums">+{fmt(totalIncome)} MMK</span></div>
+              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, "paymentIncome")}</span><span className="font-semibold text-emerald-700 tabular-nums">+{fmt(totalIncome)} MMK</span></div>
             )}
             {pjAdjust !== 0 && (
-              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, pjAdjust < 0 ? "pjUnpaidLine" : "pjAdvanceLine")}</span><span className={`font-semibold tabular-nums ${pjAdjust < 0 ? "text-amber-400" : "text-sky-300"}`}>{pjAdjust < 0 ? "−" : "+"}{fmt(Math.abs(pjAdjust))} MMK</span></div>
+              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, pjAdjust < 0 ? "pjUnpaidLine" : "pjAdvanceLine")}</span><span className={`font-semibold tabular-nums ${pjAdjust < 0 ? "text-amber-700" : "text-sky-700"}`}>{pjAdjust < 0 ? "−" : "+"}{fmt(Math.abs(pjAdjust))} MMK</span></div>
             )}
             {totalDeductions > 0 && (
-              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, "otherCosts")}</span><span className="font-semibold text-red-400 tabular-nums">−{fmt(totalDeductions)} MMK</span></div>
+              <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, "otherCosts")}</span><span className="font-semibold text-red-700 tabular-nums">−{fmt(totalDeductions)} MMK</span></div>
             )}
-            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, "netExpected")}</span><span className="font-bold text-white tabular-nums">{fmt(grandTotal - totalDeductions + totalIncome + pjAdjust)} MMK</span></div>
-            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-gray-500">{t(lang, "actualCollected")}</span><span className="font-bold text-white tabular-nums">{fmt(actualCash)} MMK</span></div>
-            <div className={["px-4 py-3 flex justify-between text-sm font-bold", difference === 0 ? "bg-[#1c2433]" : difference > 0 ? "bg-emerald-500/10" : "bg-red-500/10"].join(" ")}>
-              <span className={difference === 0 ? "text-gray-400" : difference > 0 ? "text-emerald-400" : "text-red-400"}>{t(lang, "difference")}</span>
-              <span className={["text-base tabular-nums", difference === 0 ? "text-gray-400" : difference > 0 ? "text-emerald-400" : "text-red-400"].join(" ")}>{fmtSigned(difference)}</span>
+            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, "netExpected")}</span><span className="font-bold text-slate-900 tabular-nums">{fmt(grandTotal - totalDeductions + totalIncome + pjAdjust)} MMK</span></div>
+            <div className="px-4 py-3 flex justify-between text-sm"><span className="text-slate-600">{t(lang, "actualCollected")}</span><span className="font-bold text-slate-900 tabular-nums">{fmt(actualCash)} MMK</span></div>
+            <div className={["px-4 py-3 flex justify-between text-sm font-bold", difference === 0 ? "bg-slate-100" : difference > 0 ? "bg-emerald-500/10" : "bg-red-500/10"].join(" ")}>
+              <span className={difference === 0 ? "text-slate-600" : difference > 0 ? "text-emerald-700" : "text-red-700"}>{t(lang, "difference")}</span>
+              <span className={["text-base tabular-nums", difference === 0 ? "text-slate-600" : difference > 0 ? "text-emerald-700" : "text-red-700"].join(" ")}>{fmtSigned(difference)}</span>
             </div>
           </div>
         </div>
 
         <button onClick={onConfirm} disabled={submitting}
-          className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-2xl py-4 text-base transition-all active:scale-[0.98]">
+          className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-2xl py-4 text-base transition-colors">
           {submitting ? t(lang, "submitting") : t(lang, "confirmSubmit")}
         </button>
       </div>
@@ -1759,25 +1754,25 @@ function ConfirmScreen({ employeeName, email, form, grandTotal, difference, onCo
 function SuccessScreen({ employeeName, onNewShift, queuedItemId, lang }: { employeeName: string; onNewShift: () => void; queuedItemId: string | null; lang: Lang }) {
   const status = useQueueItemStatus(queuedItemId);
   return (
-    <div className="min-h-screen bg-[#0f111a] flex flex-col items-center justify-center px-4 text-center">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 text-center">
       <div className="success-ring w-28 h-28 rounded-full bg-blue-600/20 border-2 border-blue-500/30 flex items-center justify-center mb-6">
-        <svg className="w-14 h-14 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg className="w-14 h-14 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h1 className="text-3xl font-bold text-white mb-2">{t(lang, "submitted")}</h1>
-      <p className="text-sm text-gray-400 mb-4 capitalize">{tBold(lang, "savedFor", "name", employeeName, "text-white")}</p>
+      <h1 className="text-3xl font-bold text-slate-900 mb-2">{t(lang, "submitted")}</h1>
+      <p className="text-sm text-slate-600 mb-4 capitalize">{tBold(lang, "savedFor", "name", employeeName, "text-slate-900")}</p>
       {status && (
         <div className="mb-8">
           {status === "synced" ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 bg-emerald-500/15 text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 bg-emerald-500/15 text-emerald-700">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
               {t(lang, "syncedLabel")}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 bg-amber-500/15 text-amber-400">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 bg-amber-500/15 text-amber-700">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z" />
               </svg>
@@ -1788,10 +1783,10 @@ function SuccessScreen({ employeeName, onNewShift, queuedItemId, lang }: { emplo
       )}
       <div className="space-y-3 w-full max-w-xs">
         <button onClick={onNewShift}
-          className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl py-4 text-base transition-all active:scale-[0.98]">
+          className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl py-4 text-base transition-colors">
           {t(lang, "submitAnother")}
         </button>
-        <p className="text-xs text-gray-400">STM Daily · {new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+        <p className="text-xs text-slate-600">STM Daily · {new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
       </div>
     </div>
   );
@@ -1816,21 +1811,17 @@ function ModeSelectScreen({ employeeName, onShift, onChat, unread, onSettings, o
   onSettings: () => void; onLogout: () => void; lang: Lang; setLang: (l: Lang) => void;
 }) {
   return (
-    <div className="min-h-screen bg-[#0f111a] flex flex-col">
-      <div className="sticky top-0 z-10 bg-[#0f111a]/95 backdrop-blur border-b border-[#30363d] px-4 py-3 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-blue-600/20 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z" />
-          </svg>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+        <img src={stmIcon} alt="" className="size-8 shrink-0" />
+        <div className="min-w-0">
+          <p className="text-xs text-slate-600 font-semibold tracking-wide">STM Daily</p>
+          <p className="truncate text-sm font-bold text-slate-900 capitalize">{employeeName}</p>
         </div>
-        <div>
-          <p className="text-xs text-gray-500 font-semibold uppercase tracking-widest">STM Daily</p>
-          <p className="text-sm font-bold text-white capitalize">{employeeName}</p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <LangToggle lang={lang} setLang={setLang} />
           <button type="button" onClick={onSettings}
-            className="w-8 h-8 flex items-center justify-center rounded-xl bg-[#161b22] border border-[#30363d] hover:border-gray-500 text-gray-400 hover:text-white transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-xl bg-white border border-slate-200 hover:border-slate-400 text-slate-600 hover:text-slate-900 transition-colors"
             title={t(lang, "appSettings")} aria-label={t(lang, "openSettings")}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -1838,43 +1829,37 @@ function ModeSelectScreen({ employeeName, onShift, onChat, unread, onSettings, o
             </svg>
           </button>
           <button type="button" onClick={onLogout}
-            className="text-xs text-gray-500 hover:text-white font-semibold border border-[#30363d] hover:border-gray-500 rounded-lg px-2.5 py-1 transition-colors">
+            className="text-xs text-slate-600 hover:text-slate-900 font-semibold border border-slate-200 hover:border-slate-400 rounded-lg px-2.5 py-1 transition-colors">
             {t(lang, "switchUser")}
           </button>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 gap-5 max-w-sm mx-auto w-full">
-        <div className="text-center mb-2">
-          <h1 className="text-3xl font-bold text-white">{t(lang, "selectMode")}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t(lang, "whatToDo")}</p>
-        </div>
+      <div className="flex-1 flex flex-col px-4 sm:px-6 py-6 sm:py-10 gap-3 max-w-xl mx-auto w-full">
+        <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900">{t(lang, "selectMode")}</h1>
 
         <button type="button" onClick={onShift}
-          className="w-full bg-[#161b22] border-2 border-[#30363d] hover:border-blue-500/60 hover:bg-blue-600/5 rounded-2xl p-6 text-left transition-all active:scale-[0.98] group">
+          className="w-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-xl p-4 text-left transition-colors">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-600/20 flex items-center justify-center shrink-0 group-hover:bg-blue-600/30 transition-colors">
-              <svg className="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="size-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+              <svg className="w-6 h-6 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
             <div>
-              <p className="text-base font-bold text-white">{t(lang, "shiftSubmission")}</p>
-              <p className="text-sm text-gray-500 mt-0.5">{t(lang, "shiftSubmissionDesc")}</p>
+              <p className="text-base font-bold text-slate-900">{t(lang, "shiftSubmission")}</p>
+              <p className="text-sm text-slate-600 mt-0.5">{t(lang, "shiftSubmissionDesc")}</p>
             </div>
-          </div>
-          <div className="mt-4 flex items-center text-xs font-semibold text-blue-400">
-            {t(lang, "openForm")}
-            <svg className="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+            <svg aria-hidden="true" className="ml-auto mt-2 size-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
           </div>
         </button>
 
         <button type="button" onClick={onChat}
           aria-label={unread > 0 ? t(lang, "chatNewAria", { title: CHAT_STRINGS.title[lang], n: unread }) : CHAT_STRINGS.title[lang]}
-          className="w-full bg-[#161b22] border-2 border-[#30363d] hover:border-emerald-500/60 hover:bg-emerald-600/5 rounded-2xl p-6 text-left transition-all active:scale-[0.98] group">
+          className="w-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-xl p-4 text-left transition-colors">
           <div className="flex items-start gap-4">
-            <div className="relative w-12 h-12 rounded-xl bg-emerald-600/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-600/30 transition-colors">
-              <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="relative size-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+              <svg className="w-6 h-6 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5M21 12a8.5 8.5 0 01-12.4 7.6L3 21l1.4-5.6A8.5 8.5 0 1121 12z" />
               </svg>
               {unread > 0 && (
@@ -1884,13 +1869,10 @@ function ModeSelectScreen({ employeeName, onShift, onChat, unread, onSettings, o
               )}
             </div>
             <div>
-              <p className="text-base font-bold text-white">{CHAT_STRINGS.title[lang]}</p>
-              <p className="text-sm text-gray-500 mt-0.5">{t(lang, "chatDesc")}</p>
+              <p className="text-base font-bold text-slate-900">{CHAT_STRINGS.title[lang]}</p>
+              <p className="text-sm text-slate-600 mt-0.5">{t(lang, "chatDesc")}</p>
             </div>
-          </div>
-          <div className="mt-4 flex items-center text-xs font-semibold text-emerald-400">
-            {unread > 0 ? t(lang, unread === 1 ? "newMessages1" : "newMessagesN", { n: unread > 99 ? "99+" : unread }) : t(lang, "openChat")}
-            <svg className="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+            <svg aria-hidden="true" className="ml-auto mt-2 size-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
           </div>
         </button>
 
@@ -1901,8 +1883,8 @@ function ModeSelectScreen({ employeeName, onShift, onChat, unread, onSettings, o
 }
 
 // ─── App Settings Screen ───────────────────────────────────────────────────────
-const SETTINGS_FIELD_CLS = "w-full bg-[#0d1117] border border-[#30363d] rounded-xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-gray-700";
-const SETTINGS_LABEL_CLS = "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5";
+const SETTINGS_FIELD_CLS = "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-slate-500";
+const SETTINGS_LABEL_CLS = "block text-xs font-semibold text-slate-600 tracking-wider mb-1.5";
 
 // Hoisted to module scope so it keeps a stable component identity across
 // re-renders — defining it inside AppSettingsScreen made React remount the
@@ -1915,7 +1897,7 @@ function PriceField({ label, value, onChange, placeholder }: {
     <div>
       <label className={SETTINGS_LABEL_CLS}>{label}</label>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm font-semibold select-none">K</span>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-sm font-semibold select-none">K</span>
         <input type="number" value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder} className={"pl-8 " + SETTINGS_FIELD_CLS} />
@@ -1935,23 +1917,23 @@ function AppSettingsScreen({ onBack, lang }: { onBack: () => void; lang: Lang })
   }
 
   return (
-    <div className="min-h-screen bg-[#0f111a]">
-      <div className="sticky top-0 z-10 bg-[#0f111a]/95 backdrop-blur border-b border-[#30363d] px-4 py-3 flex items-center">
-        <button onClick={onBack} className="text-gray-400 hover:text-white text-sm font-semibold flex items-center gap-1 transition-colors">{t(lang, "back")}</button>
-        <p className="text-sm font-bold text-white mx-auto">{t(lang, "appSettings")}</p>
+    <div className="min-h-screen bg-slate-50">
+      <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center">
+        <button onClick={onBack} className="text-slate-600 hover:text-slate-900 text-sm font-semibold flex items-center gap-1 transition-colors">{t(lang, "back")}</button>
+        <p className="text-sm font-bold text-slate-900 mx-auto">{t(lang, "appSettings")}</p>
         <div className="w-14" />
       </div>
       <div className="max-w-sm mx-auto px-4 py-8 space-y-5">
-        <div className="bg-[#161b22] border border-[#30363d] rounded-2xl p-5 space-y-4">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t(lang, "defaultPrices")}</p>
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <p className="text-xs font-bold text-slate-600 tracking-wide">{t(lang, "defaultPrices")}</p>
           <PriceField label={t(lang, "fuel92")} value={cfg.price92} onChange={v => setField("price92", v)} placeholder="1200" />
           <PriceField label={t(lang, "premiumDiesel")} value={cfg.pricePD} onChange={v => setField("pricePD", v)} placeholder="1400" />
           <PriceField label={t(lang, "fuel95")} value={cfg.price95} onChange={v => setField("price95", v)} placeholder="1350" />
           <PriceField label={t(lang, "diesel")} value={cfg.priceHSD} onChange={v => setField("priceHSD", v)} placeholder="1100" />
-          <p className="text-xs text-gray-600">{t(lang, "autoFilled")}</p>
+          <p className="text-xs text-slate-600">{t(lang, "autoFilled")}</p>
         </div>
         <button type="button" onClick={handleSave}
-          className={`w-full font-bold rounded-2xl py-4 text-base transition-all active:scale-[0.98] ${saved ? "bg-emerald-600 text-white" : "bg-blue-600 hover:bg-blue-500 text-white"}`}>
+          className={`w-full font-bold rounded-2xl py-4 text-base transition-colors ${saved ? "bg-emerald-600 text-white" : "bg-blue-600 hover:bg-blue-500 text-white"}`}>
           {saved ? t(lang, "savedBang") : t(lang, "saveChanges")}
         </button>
       </div>
@@ -1989,15 +1971,15 @@ function SyncStatusBanner({ isOnline, pendingCount, justSynced, lang }: { isOnli
     label = pendingCount > 0
       ? `${t(lang, "offlineLabel")} — ${t(lang, pendingCount === 1 ? "offlineShiftsSaved1" : "offlineShiftsSavedN", { n: pendingCount })}`
       : t(lang, "offlineLabel");
-    className = "bg-amber-500/15 text-amber-400 border border-amber-500/30";
+    className = "bg-amber-500/15 text-amber-700 border border-amber-500/30";
   } else if (pendingCount > 0) {
     icon = <SyncingIcon />;
     label = `${t(lang, "pendingSyncLabel")} — ${t(lang, pendingCount === 1 ? "shifts1" : "shiftsN", { n: pendingCount })}`;
-    className = "bg-blue-500/15 text-blue-400 border border-blue-500/30";
+    className = "bg-blue-500/15 text-blue-700 border border-blue-500/30";
   } else {
     icon = <SyncedIcon />;
     label = t(lang, "syncedLabel");
-    className = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+    className = "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30";
   }
 
   return (
@@ -2344,7 +2326,7 @@ export default function App() {
           <TeamChat
             client={authClient}
             me={{ id: staff.id, email: staff.email, role: "staff" }}
-            theme="dark"
+            theme="light"
             lang={lang}
             onBack={() => setScreen("mode-select")}
           />
