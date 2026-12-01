@@ -32,7 +32,7 @@ type Screen = "login" | "checking" | "denied" | "mode-select" | "form" | "confir
 /** `auto` names the box that was calculated rather than typed (see linkFields). */
 interface FuelRow { totalAmount: string; price: string; liters: string; auto?: "totalAmount" | "liters" | null; }
 interface DieselRow { cash: string; price: string; }
-interface ExpenseItem { name: string; amount: string; profileId?: string; txnType?: "payment" | "debt"; note?: string; }
+interface ExpenseItem { name: string; amount: string; profileId?: string; createDebtProfile?: boolean; txnType?: "payment" | "debt"; note?: string; }
 type PipaProduct = "92" | "95" | "PD" | "D";
 interface PipaItem { product: PipaProduct; containers: string; liters?: string; price: string; total: string; auto?: "containers" | "total" | null; }
 interface JellyCanItem { product: PipaProduct; pieces: string; liters: string; price: string; total: string; auto?: "pieces" | "total" | null; }
@@ -180,6 +180,8 @@ const STRINGS = {
   addJelly:             { en: "Add J-C", my: "J-C ထည့်ရန်" },
   pricePerL:            { en: "Price / L", my: "တစ်လီတာ ဈေး" },
   cashSummary:          { en: "Cash Summary", my: "ငွေသား အကျဉ်းချုပ်" },
+  expenseDebtProfile:    { en: "Add to Debt Tracker (create a profile if needed)", my: "အကြွေးစာရင်းသို့ ထည့်ရန် (လိုအပ်ပါက အမည်သစ် ဖွင့်မည်)" },
+  debtQueueUnavailable: { en: "This device could not save the debt entry for sync. Free up storage and try again.", my: "ဤစက်တွင် အကြွေးစာရင်း သိမ်းမရပါ။ နေရာလွတ်အောင်လုပ်ပြီး ထပ်ကြိုးစားပါ။" },
   expenseSearchPh:      { en: "Search a profile or type a new name…", my: "အမည် ရှာပါ (သို့) အမည်သစ် ရိုက်ပါ…" },
   expenseNote:          { en: "Note (optional)", my: "မှတ်ချက် (မထည့်လည်းရ)" },
   expenseNotePh:        { en: "e.g. fuel, advance, repair", my: "ဥပမာ ဆီဖိုး၊ ကြိုထုတ်ငွေ၊ ပြင်ဆင်ခ" },
@@ -907,11 +909,13 @@ function ExpensesPanel({ items, onChange, lang }: {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [profileId, setProfileId] = useState<string | undefined>(undefined);
+  const [createDebtProfile, setCreateDebtProfile] = useState(true);
   const [txnType, setTxnType] = useState<"payment" | "debt">("debt");
   const [hits, setHits] = useState<ProfileHit[]>([]);
   const [showDrop, setShowDrop] = useState(false);
   const [searching, setSearching] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const searchVersion = useRef(0);
 
   useEffect(() => {
     function onMouseDown(e: MouseEvent) {
@@ -924,13 +928,17 @@ function ExpensesPanel({ items, onChange, lang }: {
   async function handleNameChange(val: string) {
     setName(val);
     setProfileId(undefined);
-    if (!val.trim()) { setHits([]); setShowDrop(false); return; }
+    const version = ++searchVersion.current;
+    setHits([]);
+    setShowDrop(false);
+    if (val.trim().length < 2) { setSearching(false); return; }
     setSearching(true);
     // Narrow SECURITY DEFINER RPC — returns only id/name/relation. The
     // debt_profiles table itself is not readable by the anon role.
     const { data } = await supabase.rpc("search_debt_profiles_basic", {
       search_term: val.trim(),
     });
+    if (version !== searchVersion.current) return;
     setSearching(false);
     if (data && data.length > 0) {
       setHits(data as ProfileHit[]);
@@ -942,6 +950,8 @@ function ExpensesPanel({ items, onChange, lang }: {
   }
 
   function selectHit(hit: ProfileHit) {
+    ++searchVersion.current;
+    setSearching(false);
     setName(hit.name);
     setProfileId(hit.id);
     setHits([]);
@@ -949,10 +959,24 @@ function ExpensesPanel({ items, onChange, lang }: {
   }
 
   function addItem() {
-    if (!name.trim() || !amount.trim()) return;
+    const cleanName = name.trim();
+    if (!cleanName || !Number.isFinite(n(amount)) || n(amount) <= 0) return;
+    const exactHit = hits.filter(hit => hit.name.trim().toLowerCase() === cleanName.toLowerCase());
+    if (!profileId && createDebtProfile && exactHit.length > 1) {
+      setShowDrop(true);
+      return;
+    }
     const cleanNote = note.trim();
-    onChange([...items, { name: name.trim(), amount: amount.trim(), profileId, txnType: profileId ? txnType : undefined, ...(cleanNote ? { note: cleanNote } : {}) }]);
-    setName(""); setAmount(""); setNote(""); setProfileId(undefined); setTxnType("debt"); setHits([]); setShowDrop(false);
+    onChange([...items, {
+      name: cleanName, amount: amount.trim(), profileId,
+      createDebtProfile: !profileId && createDebtProfile,
+      txnType: profileId ? txnType : createDebtProfile ? "debt" : undefined,
+      ...(cleanNote ? { note: cleanNote } : {}),
+    }]);
+    ++searchVersion.current;
+    setSearching(false);
+    setName(""); setAmount(""); setNote(""); setProfileId(undefined); setCreateDebtProfile(true);
+    setTxnType("debt"); setHits([]); setShowDrop(false);
   }
 
   function removeItem(idx: number) { onChange(items.filter((_, i) => i !== idx)); }
@@ -972,6 +996,7 @@ function ExpensesPanel({ items, onChange, lang }: {
             <input
               type="text"
               value={name}
+              maxLength={120}
               onChange={e => handleNameChange(e.target.value)}
               onKeyDown={e => e.key === "Enter" && addItem()}
               onFocus={() => { if (hits.length > 0) setShowDrop(true); }}
@@ -1000,7 +1025,7 @@ function ExpensesPanel({ items, onChange, lang }: {
                 <button
                   key={h.id}
                   type="button"
-                  onMouseDown={() => selectHit(h)}
+                  onClick={() => selectHit(h)}
                   className="w-full flex items-center justify-between px-3 py-2.5 text-sm hover:bg-slate-100 transition-colors text-left border-t border-slate-200"
                 >
                   <span className="font-semibold text-slate-900">{h.name}</span>
@@ -1061,6 +1086,14 @@ function ExpensesPanel({ items, onChange, lang }: {
         </div>
       </div>
 
+      {name.trim() && !profileId && (
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" className="size-4 accent-blue-600" checked={createDebtProfile}
+            onChange={event => setCreateDebtProfile(event.target.checked)} />
+          {t(lang, "expenseDebtProfile")}
+        </label>
+      )}
+
       {/* Linked profile: payment/debt toggle */}
       {profileId && (
         <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-3 py-2.5 space-y-2">
@@ -1102,7 +1135,7 @@ function ExpensesPanel({ items, onChange, lang }: {
                   <span className="block font-medium text-slate-700 truncate">{item.name}</span>
                   {item.note && <span className="block text-[11px] text-slate-600 truncate">{item.note}</span>}
                 </div>
-                {item.profileId && (
+                {(item.profileId || item.createDebtProfile) && (
                   <span className={`text-[9px] font-bold rounded px-1 py-0.5 shrink-0 ${
                     item.txnType === "debt" ? "bg-red-500/20 text-red-700" : "bg-emerald-500/20 text-emerald-700"
                   }`}>
@@ -2207,7 +2240,7 @@ export default function App() {
     // "2024-01-15T14:30") so the local date/time is preserved.
     // Never call .toISOString() here — it converts to UTC and shifts the date
     // for users in UTC+ timezones (e.g. Myanmar +6:30).
-    const linkedExpensesRaw = formData.expenses.filter(e => e.profileId && n(e.amount) > 0);
+    const linkedExpensesRaw = formData.expenses.filter(e => (e.profileId || e.createDebtProfile) && n(e.amount) > 0);
 
     // Local date string "YYYY-MM-DD" — sliced directly, no UTC conversion.
     const localDateStr = formData.shiftDate
@@ -2231,11 +2264,13 @@ export default function App() {
     const linkedExpenses: LinkedExpensePayload[] = linkedExpensesRaw.map(expense => {
       const d = localDateStr.replace(/-/g, "");
       return {
-        profileId: expense.profileId!,
+        ...(expense.profileId ? { profileId: expense.profileId } : { profileName: expense.name }),
         amount: n(expense.amount),
         txnType: expense.txnType === "payment" ? "payment" : "debt",
         ...(expense.note?.trim() ? { note: expense.note.trim() } : {}),
-        txnNumber: `TXN-${d}-${Math.floor(Math.random() * 90000) + 10000}`,
+        txnNumber: expense.profileId
+          ? `TXN-${d}-${Math.floor(Math.random() * 90000) + 10000}`
+          : `TXN-${d}-${crypto.randomUUID()}`,
         localDateTimeStr,
         employeeName,
       };
@@ -2248,6 +2283,12 @@ export default function App() {
     } catch {
       // localStorage unavailable (quota exceeded / disabled) — fall back to a
       // direct submit attempt so the shift isn't silently dropped.
+      if (linkedExpenses.some(expense => expense.profileName)) {
+        confirmingRef.current = false;
+        setSubmitting(false);
+        setSubmitError(t(lang, "debtQueueUnavailable"));
+        return;
+      }
       const { error } = await submitShift(payload);
       confirmingRef.current = false;
       setSubmitting(false);

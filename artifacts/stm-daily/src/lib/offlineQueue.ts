@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { submitShift, supabase, ShiftPayload } from "./supabase";
+import { authClient, submitShift, supabase, ShiftPayload } from "./supabase";
 
 /*
   ══════════════════════════════════════════════════════════════
@@ -20,7 +20,8 @@ const RETRY_INTERVAL_MS = 20_000;
 export type QueueStatus = "pending" | "syncing" | "synced";
 
 export interface LinkedExpensePayload {
-  profileId: string;
+  profileId?: string;
+  profileName?: string;
   amount: number;
   txnType: "payment" | "debt";
   /** Typed by staff; saved on the linked profile instead of the default wording. */
@@ -39,6 +40,7 @@ export interface QueuedShift {
   lastError?: string;
   status: QueueStatus;
   syncedAt?: number;
+  reportSaved?: boolean;
 }
 
 const SYNCED_RETENTION_MS = 10 * 60_000; // keep "synced" items around briefly so the UI can show a confirmation
@@ -138,6 +140,7 @@ export function linkedNote(note: string | undefined, employeeName: string): stri
 
 async function replayLinkedExpenses(linkedExpenses: LinkedExpensePayload[]) {
   for (const expense of linkedExpenses) {
+    if (!expense.profileId) continue;
     const paymentAmt = expense.txnType === "debt" ? expense.amount : -expense.amount;
 
     await supabase.rpc("record_daily_app_debt_entry", {
@@ -148,6 +151,21 @@ async function replayLinkedExpenses(linkedExpenses: LinkedExpensePayload[]) {
       p_date: expense.localDateTimeStr,
     });
   }
+}
+
+async function replayNamedExpenses(linkedExpenses: LinkedExpensePayload[]) {
+  for (const expense of linkedExpenses) {
+    if (!expense.profileName) continue;
+    const { data, error } = await authClient.rpc("record_daily_app_named_debt_entry", {
+      p_name: expense.profileName,
+      p_amount: expense.amount,
+      p_transaction_number: expense.txnNumber,
+      p_note: linkedNote(expense.note, expense.employeeName),
+      p_date: expense.localDateTimeStr,
+    });
+    if (error || data !== true) return error?.message ?? "Could not sync named debt entry";
+  }
+  return null;
 }
 
 // ─── Flush ──────────────────────────────────────────────────────────────────
@@ -163,20 +181,25 @@ export async function flushQueue(): Promise<void> {
 
     // Snapshot pending items — process serially so linked debt_profiles
     // read-modify-write stays correct across items.
-    const pending = loadQueue().filter(q => q.status === "pending");
+    const pending = loadQueue().filter(q => q.status === "pending" || (q.status === "syncing" && q.reportSaved));
 
     for (const item of pending) {
       updateQueueItem(item.id, { status: "syncing" });
 
-      const { error } = await submitShift(item.payload);
+      if (!item.reportSaved) {
+        const { error } = await submitShift(item.payload);
+        if (error) {
+          updateQueueItem(item.id, { status: "pending", lastError: error.message, attempts: item.attempts + 1 });
+          if (!navigator.onLine) break;
+          continue;
+        }
+        updateQueueItem(item.id, { reportSaved: true });
+      }
 
-      if (error) {
-        updateQueueItem(item.id, { status: "pending", lastError: error.message, attempts: item.attempts + 1 });
-        // If we just lost connectivity, stop the pass — the rest will fail
-        // the same way. But a server-side error (bad data, RLS, etc.) is
-        // specific to this one item, so don't let it block every other
-        // queued shift from syncing — move on to the next item.
-        if (typeof navigator !== "undefined" && !navigator.onLine) break;
+      const namedError = await replayNamedExpenses(item.linkedExpenses);
+      if (namedError) {
+        updateQueueItem(item.id, { status: "pending", lastError: namedError, attempts: item.attempts + 1 });
+        if (!navigator.onLine) break;
         continue;
       }
 
