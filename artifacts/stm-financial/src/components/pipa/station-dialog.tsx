@@ -2,15 +2,15 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { PIPA_STATIONS_TABLE, type PipaStation } from "@/lib/pipa-ledger";
 import PipaModal, { ErrorNote, fieldCls, labelCls, primaryBtn } from "./modal";
-import { Loader2, Trash2 } from "lucide-react";
+import { Archive, Loader2, RotateCcw } from "lucide-react";
 import { usePipaT } from "@/lib/pipa-i18n";
 import { confirmDialog } from "@/components/confirm-dialog";
 
-/** Add a station, or edit/delete an existing one. */
+/** Add a station, or edit/archive an existing one. */
 export default function StationDialog({ station, onClose, onSaved }: {
   station: PipaStation | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (action?: "removed" | "restored") => void;
 }) {
   const t = usePipaT();
   const [name, setName] = useState(station?.name ?? "");
@@ -32,20 +32,26 @@ export default function StationDialog({ station, onClose, onSaved }: {
     onSaved();
   }
 
-  async function remove() {
-    if (!station || !(await confirmDialog(t("confirmDeleteStation", { name: station.name }), { danger: true }))) return;
+  async function changeAvailability() {
+    if (!station || busy) return;
+    const restoring = !!station.archived_at;
     setBusy(true); setError("");
-    const { error: err, count } = await supabase.from(PIPA_STATIONS_TABLE).delete({ count: "exact" }).eq("id", station.id);
-    setBusy(false);
-    if (err) {
-      // 23503: movements still reference it (ON DELETE RESTRICT) — history must not lose its station.
-      setError(err.code === "23503"
-        ? t("stationHasHistory")
-        : err.message);
-      return;
+    try {
+      if (!restoring && !(await confirmDialog(t("confirmRemoveStation", { name: station.name }), {
+        danger: true,
+        confirmLabel: t("removeStation"),
+      }))) return;
+      const { error: err, count } = await supabase.from(PIPA_STATIONS_TABLE)
+        .update({ archived_at: restoring ? null : new Date().toISOString() }, { count: "exact" })
+        .eq("id", station.id);
+      if (err || !count) {
+        setError(err?.code === "PGRST204" || err?.code === "42703" ? t("needsUpdate") : err?.message ?? t("stationUpdateFailed"));
+        return;
+      }
+      onSaved(restoring ? "restored" : "removed");
+    } finally {
+      setBusy(false);
     }
-    if (!count) { setError(t("notDeleted")); return; }   // RLS refuses by matching nothing
-    onSaved();
   }
 
   return (
@@ -68,9 +74,10 @@ export default function StationDialog({ station, onClose, onSaved }: {
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {station ? t("saveChanges") : t("addStation")}
         </button>
         {station && (
-          <button type="button" onClick={remove} disabled={busy}
-            className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-pale-red-foreground hover:bg-pale-red rounded-xl py-2 transition-colors">
-            <Trash2 className="w-3.5 h-3.5" /> {t("deleteStation")}
+          <button type="button" onClick={changeAvailability} disabled={busy}
+            className={`w-full min-h-11 flex items-center justify-center gap-2 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 ${station.archived_at ? "text-blue-700 hover:bg-blue-50" : "text-pale-red-foreground hover:bg-pale-red"}`}>
+            {station.archived_at ? <RotateCcw className="size-4" /> : <Archive className="size-4" />}
+            {station.archived_at ? t("restoreStation") : t("removeStation")}
           </button>
         )}
       </form>

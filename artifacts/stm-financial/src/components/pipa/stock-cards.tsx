@@ -24,27 +24,30 @@ export function useCountUp(target: number, run: boolean, ms = 900): number {
   return v;
 }
 
-function Card({ product, value, unit, negative, loading, animate, index, group, onOpen }: {
+function Card({ product, value, unit, negative, loading, animate, index, group, secondaryLiters, onOpen }: {
   product: PipaProduct; value: number; unit: "L" | "P-P"; negative: boolean; loading: boolean; animate: boolean; index: number; group: "l" | "pp";
+  secondaryLiters?: number;
   onOpen?: (p: PipaProduct) => void;
 }) {
   const t = usePipaT();
   const shown = useCountUp(value, animate && !loading);
+  const featured = secondaryLiters !== undefined;
   const Icon = group === "l" ? Droplets : Cylinder;
   return (
     <button type="button" onClick={() => onOpen?.(product)} disabled={!onOpen}
-      className={`w-full text-left bg-white border rounded-xl p-4 transition-transform ${negative ? "border-red-200" : "border-slate-100"} ${animate ? "pp-rise hover:-translate-y-0.5 hover:shadow-sm" : ""} ${onOpen ? "active:scale-[0.98] cursor-pointer" : "cursor-default"}`}
+      className={`w-full text-left border rounded-xl p-3 sm:p-4 transition-transform ${featured ? "bg-blue-50 border-blue-100" : "bg-white border-slate-100"} ${negative ? "border-red-200" : ""} ${animate ? "pp-rise hover:-translate-y-0.5 hover:shadow-sm" : ""} ${onOpen ? "active:scale-[0.98] cursor-pointer" : "cursor-default"}`}
       style={animate ? { animationDelay: `${index * 70}ms` } : undefined} data-testid={`pp-stock-${group}-${product}`}>
       <div className="flex items-center gap-2 mb-1">
-        <Icon className="w-4 h-4 text-slate-400" />
+        <Icon className="w-4 h-4 shrink-0 text-slate-400" />
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{pipaProduct(t, product)}</span>
-        {onOpen && <ChevronRight className="ml-auto w-4 h-4 text-slate-300" />}
+        {onOpen && <ChevronRight className="ml-auto w-4 h-4 shrink-0 text-slate-400" />}
       </div>
       {loading ? <Loader2 className="w-5 h-5 text-slate-300 animate-spin" /> : (
         <>
-          <p className={`text-2xl font-bold tabular-nums ${negative ? "text-pale-red-foreground" : "text-slate-900"}`}>
+          <p className={`${featured ? "text-3xl" : "text-2xl"} font-bold tabular-nums ${negative ? "text-pale-red-foreground" : "text-slate-900"}`}>
             {group === "l" ? fmtLiters(shown).replace(/ L$/, "") : fmtPipas(shown)} <span className="text-sm font-semibold text-slate-400">{unit}</span>
           </p>
+          {featured && <p className="mt-1 text-xs text-slate-600 tabular-nums">{fmtLiters(secondaryLiters)}</p>}
           {negative && <p className="text-[11px] text-pale-red-foreground mt-1">{t("belowZero")}</p>}
         </>
       )}
@@ -53,10 +56,11 @@ function Card({ product, value, unit, negative, loading, animate, index, group, 
 }
 
 /** Stock in litres and stock in P-P, as two separate sets of fuel cards. */
-export default function StockCards({ stock, loading, animate = false, onOpen }: {
+export default function StockCards({ stock, loading, animate = false, prioritizePipa = false, onOpen }: {
   stock: Record<PipaProduct, ProductStock>;
   loading: boolean;
   animate?: boolean;
+  prioritizePipa?: boolean;
   /** Tap a card: that fuel's stock detail. */
   onOpen?: (p: PipaProduct) => void;
 }) {
@@ -65,16 +69,18 @@ export default function StockCards({ stock, loading, animate = false, onOpen }: 
     { key: "l" as const, title: t("stockLiters"), unit: "L" as const, value: (p: PipaProduct) => stock[p].liters },
     { key: "pp" as const, title: t("stockPP"), unit: "P-P" as const, value: (p: PipaProduct) => stock[p].pipas },
   ];
+  const visibleGroups = prioritizePipa ? groups.filter(group => group.key === "pp") : groups;
   return (
     <>
-      {groups.map((g, gi) => (
+      {visibleGroups.map((g, gi) => (
         <section key={g.key} data-testid={`pp-stock-group-${g.key}`}>
           <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">{g.title}
             {onOpen && gi === 0 && <span className="ml-2 normal-case tracking-normal font-medium text-slate-400">· {t("tapDetails")}</span>}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {PIPA_PRODUCTS.map((p, i) => (
               <Card key={p} product={p} value={g.value(p)} unit={g.unit} negative={stock[p].pipas < 0} loading={loading}
-                animate={animate} index={gi * PIPA_PRODUCTS.length + i} group={g.key} onOpen={onOpen} />
+                animate={animate} index={gi * PIPA_PRODUCTS.length + i} group={g.key}
+                secondaryLiters={prioritizePipa ? stock[p].liters : undefined} onOpen={onOpen} />
             ))}
           </div>
         </section>

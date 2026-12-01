@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { supabase } from "@/lib/supabase";
 import {
   PIPA_PRODUCTS, PIPA_STATIONS_TABLE,
-  fmtLiters, fmtMMK, fmtPipas, normalizeMovement, priceBreakdown, purchasePrices, stationBalances, stockByProduct,
+  fmtMMK, fmtPipas, normalizeMovement, priceBreakdown, purchasePrices, stationBalances, stockByProduct,
   type MovementKind, type PipaMovement, type PipaProduct, type PipaStation,
 } from "@/lib/pipa-ledger";
 import MovementDialog from "@/components/pipa/movement-dialog";
@@ -15,7 +15,7 @@ import FuelStockSheet from "@/components/pipa/fuel-stock-sheet";
 import { useAuth } from "@/lib/auth-context";
 import { usePPSettings } from "@/lib/pp-settings";
 import { usePipaT, pipaProduct } from "@/lib/pipa-i18n";
-import { AlertTriangle, ClipboardCheck, History, Phone, Plus, Receipt, Store, Truck } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, History, Pencil, Phone, Plus, Receipt, Store, Truck } from "lucide-react";
 
 type Dialog =
   | { type: "movement"; kind?: MovementKind; stationId?: string; official?: boolean }
@@ -69,7 +69,12 @@ export default function PipaLedger() {
 
   const stock = useMemo(() => stockByProduct(movements), [movements]);
   const balances = useMemo(() => stationBalances(movements), [movements]);
-  const prices = useMemo(() => purchasePrices(movements), [movements]);
+  const activeStations = useMemo(() => stations.filter(station => !station.archived_at), [stations]);
+  const removedStations = useMemo(() => stations.filter(station => station.archived_at), [stations]);
+  const prices = useMemo(() => {
+    const activeIds = new Set(activeStations.map(station => station.id));
+    return purchasePrices(movements.filter(movement => movement.station_id && activeIds.has(movement.station_id)));
+  }, [activeStations, movements]);
   const stationName = useMemo(() => Object.fromEntries(stations.map(s => [s.id, s.name])), [stations]);
   const lastBuy = useMemo(() => {
     const out: Record<string, PipaMovement> = {};
@@ -83,7 +88,7 @@ export default function PipaLedger() {
     load();
   }
 
-  const actionBtn = "flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl px-3 py-2 text-sm transition-colors";
+  const actionBtn = "flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl px-3 py-2 min-h-11 text-sm transition-colors disabled:opacity-50";
 
   return (
     <div className="flex-1 overflow-auto bg-slate-50">
@@ -108,9 +113,12 @@ export default function PipaLedger() {
         )}
         {notice && <p className="text-sm font-medium text-pale-green-foreground" role="status">{notice}</p>}
 
+        <StockCards stock={stock} loading={loading} prioritizePipa
+          onOpen={loadError ? undefined : product => setDialog({ type: "fuel", product })} />
+
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setDialog({ type: "movement", official: true })} disabled={!!loadError} data-testid="pp-official-btn"
-            className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold rounded-xl px-3 py-2 text-sm transition-colors">
+            className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold rounded-xl px-3 py-2 min-h-11 text-sm transition-colors">
             <Truck className="w-4 h-4" /> {t("officialBtn")}
           </button>
           <button onClick={() => setDialog({ type: "deduct" })} disabled={!!loadError} className={actionBtn}><Receipt className="w-4 h-4" /> {t("deductBtn")}</button>
@@ -120,13 +128,10 @@ export default function PipaLedger() {
         </div>
         {settings.auto_deduct && !loadError && <p className="text-[11px] text-slate-500 -mt-3" data-testid="pp-auto-note">{t("autoOn")}</p>}
 
-        {/* Stock on hand; tap a card for its purchases (and to force close one) */}
-        <StockCards stock={stock} loading={loading} onOpen={loadError ? undefined : p => setDialog({ type: "fuel", product: p })} />
-
         {/* Stations */}
         <section>
           <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">{t("stations")}</h2>
-          {!loading && stations.length === 0 ? (
+          {!loading && activeStations.length === 0 ? (
             <div className="bg-white border border-slate-100 rounded-xl p-6 text-center">
               <Store className="w-8 h-8 text-slate-200 mx-auto mb-2" />
               <p className="text-sm text-slate-500">{t("stationsEmpty")}</p>
@@ -135,7 +140,7 @@ export default function PipaLedger() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-3">
-              {stations.map(st => {
+              {activeStations.map(st => {
                 const owing = PIPA_PRODUCTS.flatMap(p => {
                   const o = balances[st.id]?.[p];
                   if (!o) return [];
@@ -149,10 +154,10 @@ export default function PipaLedger() {
                 return (
                   <div key={st.id} className="bg-white border border-slate-100 rounded-xl p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <button onClick={() => setDialog({ type: "station", station: st })} className="text-left min-w-0">
+                      <div className="min-w-0">
                         <p className="text-slate-900 font-semibold text-sm truncate">{st.name}</p>
                         {st.note && <p className="text-xs text-slate-400 truncate">{st.note}</p>}
-                      </button>
+                      </div>
                       {st.phone && (
                         <a href={`tel:${st.phone}`} className="shrink-0 flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900">
                           <Phone className="w-3 h-3" /> {st.phone}
@@ -175,11 +180,15 @@ export default function PipaLedger() {
                         {t("lastBought", { product: pipaProduct(t, lb.product), perLiter: fmtMMK(lbPrice.perLiter), perPipa: fmtMMK(lbPrice.perPipa), date: lb.occurred_on })}
                       </p>
                     )}
-                    <div className="flex gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       <button onClick={() => setDialog({ type: "movement", kind: "buy", stationId: st.id })}
-                        className="text-xs font-semibold text-pale-blue-foreground bg-pale-blue rounded-lg px-2.5 py-1.5">{t("record")}</button>
+                        className="text-xs font-semibold text-pale-blue-foreground bg-pale-blue rounded-lg px-2.5 py-2 min-h-10">{t("record")}</button>
                       <button onClick={() => setLocation(`/pipa-ledger/history?station=${st.id}`)}
-                        className="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-2.5 py-1.5">{t("history")}</button>
+                        className="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-2.5 py-2 min-h-10">{t("history")}</button>
+                      <button onClick={() => setDialog({ type: "station", station: st })}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-2.5 py-2 min-h-10">
+                        <Pencil className="size-3.5" /> {t("editStation")}
+                      </button>
                     </div>
                   </div>
                 );
@@ -187,6 +196,25 @@ export default function PipaLedger() {
             </div>
           )}
         </section>
+
+        {removedStations.length > 0 && (
+          <details className="rounded-xl border border-slate-200 bg-white px-4">
+            <summary className="cursor-pointer py-3 text-sm font-semibold text-slate-700">
+              {t("removedStations")} ({removedStations.length})
+            </summary>
+            <ul className="divide-y divide-slate-100">
+              {removedStations.map(station => (
+                <li key={station.id} className="flex flex-wrap items-center gap-x-3 py-1">
+                  <span className="min-w-0 flex-1 break-words text-sm text-slate-700">{station.name}</span>
+                  <button onClick={() => setLocation(`/pipa-ledger/history?station=${station.id}`)}
+                    className="min-h-11 text-xs font-semibold text-slate-600">{t("history")}</button>
+                  <button onClick={() => setDialog({ type: "station", station })}
+                    className="min-h-11 text-xs font-semibold text-blue-700">{t("editStation")}</button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         {/* Price comparison (empty when the owner hides prices from this account) */}
         {Object.keys(prices).length > 0 && (
@@ -220,7 +248,7 @@ export default function PipaLedger() {
 
       {dialog?.type === "movement" && (
         <MovementDialog
-          stations={stations}
+          stations={activeStations}
           balances={balances}
           initialKind={dialog.kind}
           initialStationId={dialog.stationId}
@@ -235,8 +263,10 @@ export default function PipaLedger() {
         <StationDialog
           station={dialog.station}
           onClose={() => setDialog(dialog.reopenMovement ? { type: "movement", official: dialog.reopenOfficial } : null)}
-          onSaved={() => {
+          onSaved={action => {
             if (dialog.reopenMovement) { load(); setDialog({ type: "movement", official: dialog.reopenOfficial }); }
+            else if (action === "removed") done(t("stationRemoved"));
+            else if (action === "restored") done(t("stationRestored"));
             else done(dialog.station ? t("stationSaved") : t("stationAdded"));
           }}
         />

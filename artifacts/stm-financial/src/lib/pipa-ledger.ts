@@ -51,7 +51,7 @@ export const FORM_KINDS: MovementKind[] = [
   "buy", "sell", "borrow", "lend", "borrow_returned", "lend_returned", "borrow_paid", "lend_paid", "used",
 ];
 
-export type PipaStation = { id: string; name: string; phone: string | null; note: string | null; created_at: string };
+export type PipaStation = { id: string; name: string; phone: string | null; note: string | null; created_at: string; archived_at?: string | null };
 
 export type PipaMovement = {
   id: string;

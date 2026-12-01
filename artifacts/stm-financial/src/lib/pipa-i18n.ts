@@ -237,8 +237,8 @@ export const usePipaT = makeT({
 
   // Station dialog
   nameRequired: { en: "Station name is required.", my: "ဆိုင်အမည် လိုအပ်သည်။" },
-  confirmDeleteStation: { en: "Delete station \"{name}\"?", my: "\"{name}\" ဆိုင်ကို ဖျက်မလား?" },
-  stationHasHistory: { en: "This station has P-P history, so it can't be deleted. Its records stay in the ledger.", my: "ဤဆိုင်တွင် P-P မှတ်တမ်း ရှိသဖြင့် ဖျက်၍ မရပါ။ မှတ်တမ်းများ စာရင်းတွင် ဆက်ရှိပါမည်။" },
+  confirmRemoveStation: { en: "Remove \"{name}\" from active stations? Its history and balances will be kept.", my: "\"{name}\" ကို အသုံးပြုဆဲဆိုင်စာရင်းမှ ဖယ်ရှားမလား? မှတ်တမ်းနှင့် လက်ကျန်များ ဆက်ရှိပါမည်။" },
+  stationUpdateFailed: { en: "The station could not be updated. Refresh and try again.", my: "ဆိုင်အချက်အလက် မပြောင်းလဲနိုင်ပါ။ ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။" },
   editStation: { en: "Edit station", my: "ဆိုင် ပြင်ရန်" },
   stationSub: { en: "A station you buy from, borrow from or lend to", my: "ဝယ်၊ ချေးယူ၊ ချေးပေးသော ဆိုင်" },
   name: { en: "Name *", my: "အမည် *" },
@@ -246,7 +246,11 @@ export const usePipaT = makeT({
   phone: { en: "Phone", my: "ဖုန်း" },
   stationNotePh: { en: "Location, contact person…", my: "တည်နေရာ၊ ဆက်သွယ်ရမည့်သူ…" },
   saveChanges: { en: "Save changes", my: "ပြင်ဆင်မှု သိမ်းရန်" },
-  deleteStation: { en: "Delete station", my: "ဆိုင် ဖျက်ရန်" },
+  removeStation: { en: "Remove station", my: "ဆိုင် ဖယ်ရှားရန်" },
+  restoreStation: { en: "Restore station", my: "ဆိုင် ပြန်ထည့်ရန်" },
+  removedStations: { en: "Removed stations", my: "ဖယ်ရှားထားသော ဆိုင်များ" },
+  stationRemoved: { en: "Station removed from the active list.", my: "အသုံးပြုဆဲဆိုင်စာရင်းမှ ဖယ်ရှားပြီး။" },
+  stationRestored: { en: "Station restored.", my: "ဆိုင်ကို ပြန်ထည့်ပြီး။" },
 
 });
 
