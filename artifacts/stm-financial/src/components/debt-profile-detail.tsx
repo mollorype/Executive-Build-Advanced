@@ -556,7 +556,6 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
   const isPastDueDate = profile.payment_due_date != null && today > profile.payment_due_date && profile.current_balance > 0;
   const displayPhones = getDisplayPhones(profile);
 
-  // Shared by the phone card list and the md+ table so both behave identically.
   // Plain render functions (not components) so the remark <input> keeps focus.
   function renderDescription(txn: DebtTransaction) {
     const isPayment = txn.amount < 0;
@@ -593,7 +592,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     }
     return (
       <>
-        <p className="text-slate-900 text-sm">{describe(txn)}</p>
+        <p className="text-sm leading-relaxed text-slate-900 whitespace-pre-wrap [overflow-wrap:anywhere]">{describe(txn)}</p>
         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
           {hasProductType && (
             <span className="text-[10px] font-bold text-pale-blue-foreground bg-pale-blue px-1.5 py-0.5 rounded">
@@ -632,12 +631,11 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     );
   }
 
-  // `touch` = phone card: larger tap targets (32px) than the desktop table (26px).
-  function renderActions(txn: DebtTransaction, touch: boolean) {
+  function renderActions(txn: DebtTransaction) {
     const isHighlighted = !!txn.highlighted;
-    const pad = touch ? "p-2" : "p-1.5";
-    const icon = touch ? "w-4 h-4" : "w-3.5 h-3.5";
-    const idle = touch ? "text-slate-400" : "text-slate-300"; // no hover feedback on touch, so start darker
+    const pad = "p-2";
+    const icon = "size-4";
+    const idle = "text-slate-500";
     return (
       <div className="flex items-center justify-end gap-1 shrink-0">
         <button
@@ -671,7 +669,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
-      <div className="relative w-full max-w-[520px] bg-white border-l border-slate-100 h-full overflow-y-auto shadow">
+      <div className="relative w-full max-w-[520px] lg:max-w-[760px] bg-white border-l border-slate-100 h-full overflow-y-auto shadow">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-start justify-between z-10">
           <div className="flex items-center gap-3">
@@ -957,112 +955,50 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
                 <p className="text-slate-500 text-sm">{t("noTxns")}</p>
               </div>
             ) : (
-              <>
-                {/* Phones: one card per transaction, so date, amount, balance and
-                    actions are all visible without scrolling sideways. */}
-                <div className="md:hidden bg-slate-50 border border-slate-100 rounded-xl overflow-hidden divide-y divide-slate-100">
-                  {transactions.map(txn => {
-                    const isPayment = txn.amount < 0;
-                    const isHighlighted = !!txn.highlighted;
-                    const balance = runningBalances.get(txn.id) ?? 0;
-                    const po = payoff.get(txn.id);
-                    return (
-                      <div key={txn.id} className={`px-4 py-3 ${isHighlighted ? "bg-amber-400/[0.05] border-l-[3px] border-amber-400" : ""}`}>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-slate-600 text-xs">{fmtDateTime(txn.date)}</p>
-                            <p className="text-slate-500 text-[10px] font-mono mt-0.5 break-all">{txn.transaction_number}</p>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <p className={`text-sm font-bold tabular-nums whitespace-nowrap ${isPayment ? "text-pale-green-foreground" : po?.paidOff ? "text-slate-400 line-through decoration-2" : "text-pale-red-foreground"}`}>
-                              {isPayment ? "−" : "+"}{mmkFmt(Math.abs(txn.amount))}
-                            </p>
-                            {po?.paidOff ? (
-                              <p className="text-[10px] font-bold text-emerald-600 mt-0.5 flex items-center justify-end gap-0.5">
-                                <CheckCircle className="w-3 h-3" /> {t("paidOff")}
-                              </p>
-                            ) : po?.partly ? (
-                              <p className="text-[10px] font-semibold text-pale-red-foreground mt-0.5 whitespace-nowrap">{t("leftAmt", { a: mmkFmt(po.left) })}</p>
-                            ) : (
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-0.5">
-                                {isPayment ? t("creditLabel") : t("debitLabel")}
-                              </p>
-                            )}
-                          </div>
+              <ul className="@container space-y-2">
+                {transactions.map(txn => {
+                  const isPayment = txn.amount < 0;
+                  const balance = runningBalances.get(txn.id) ?? 0;
+                  const po = payoff.get(txn.id);
+                  return (
+                    <li key={txn.id} className={`rounded-xl border px-3 py-3 sm:px-4 ${txn.highlighted ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-white"}`}>
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 @lg:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)_minmax(8rem,auto)] @lg:gap-x-6">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-700">{fmtDateTime(txn.date)}</p>
+                          <p className="mt-0.5 font-mono text-xs text-slate-500 [overflow-wrap:anywhere]">{txn.transaction_number}</p>
                         </div>
-                        <div className={`mt-2 break-words ${po?.paidOff ? "opacity-60" : ""}`}>{renderDescription(txn)}</div>
-                        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                          <p className="text-xs text-slate-500">
-                            {t("balance")}{" "}
-                            <span className={`font-semibold tabular-nums whitespace-nowrap ${balance > 0 ? "text-pale-red-foreground" : "text-pale-green-foreground"}`}>
-                              {mmkFmt(balance)}
-                            </span>
+                        <div className="text-right">
+                          <p className="text-xs font-medium text-slate-600">{isPayment ? t("creditLabel") : t("debitLabel")}</p>
+                          <p className={`text-sm font-bold tabular-nums ${isPayment ? "text-pale-green-foreground" : po?.paidOff ? "text-slate-500 line-through" : "text-pale-red-foreground"}`}>
+                            {isPayment ? "−" : "+"}{mmkFmt(Math.abs(txn.amount))}
                           </p>
-                          {renderActions(txn, true)}
+                          {po?.paidOff ? (
+                            <p className="mt-0.5 flex items-center justify-end gap-1 text-xs font-semibold text-emerald-700">
+                              <CheckCircle className="size-3 shrink-0" /> {t("paidOff")}
+                            </p>
+                          ) : po?.partly && (
+                            <p className="mt-0.5 text-xs font-semibold text-pale-red-foreground">{t("leftAmt", { a: mmkFmt(po.left) })}</p>
+                          )}
+                        </div>
+                        <div className="col-span-2 min-w-0 @lg:col-span-1 @lg:col-start-1 @lg:row-start-2">
+                          {renderDescription(txn)}
+                        </div>
+                        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 @lg:contents">
+                          <div className="text-xs text-slate-600 @lg:col-start-3 @lg:row-start-1 @lg:text-right">
+                            <p>{t("balance")}</p>
+                            <p className={`text-sm font-semibold tabular-nums ${balance > 0 ? "text-pale-red-foreground" : "text-pale-green-foreground"}`}>
+                              {mmkFmt(balance)}
+                            </p>
+                          </div>
+                          <div className="@lg:col-start-3 @lg:row-start-2">
+                            {renderActions(txn)}
+                          </div>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-
-                {/* md+: the full ledger table. */}
-                <div className="hidden md:block bg-slate-50 border border-slate-100 rounded-xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-sm border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 border-b border-slate-100">
-                        <th className="px-4 py-2.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("date")}</th>
-                        <th className="px-4 py-2.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("description")}</th>
-                        <th className="px-4 py-2.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("debitLabel")}</th>
-                        <th className="px-4 py-2.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("creditLabel")}</th>
-                        <th className="px-4 py-2.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("balance")}</th>
-                        <th className="px-4 py-2.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t("actions")}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {transactions.map(txn => {
-                        const isPayment = txn.amount < 0;
-                        const isHighlighted = !!txn.highlighted;
-                        const balance = runningBalances.get(txn.id) ?? 0;
-                        const po = payoff.get(txn.id);
-                        return (
-                          <tr key={txn.id} className={`align-top transition-colors ${isHighlighted ? "bg-amber-400/[0.05] border-l-[3px] border-amber-400" : "hover:bg-slate-50"}`}>
-                            <td className="px-4 py-3 whitespace-nowrap">
-                              <p className="text-slate-600 text-xs">{fmtDateTime(txn.date)}</p>
-                              <p className="text-slate-600 text-[10px] font-mono mt-0.5">{txn.transaction_number}</p>
-                            </td>
-                            <td className="px-4 py-3 min-w-[220px]">
-                              {renderDescription(txn)}
-                            </td>
-                            <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap text-pale-red-foreground">
-                              {!isPayment && (
-                                <>
-                                  <span className={po?.paidOff ? "text-slate-400 line-through decoration-2" : ""}>{mmkFmt(txn.amount)}</span>
-                                  {po?.paidOff ? (
-                                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">✓ {t("paidOff")}</p>
-                                  ) : po?.partly ? (
-                                    <p className="text-[10px] font-semibold mt-0.5">{t("leftAmt", { a: mmkFmt(po.left) })}</p>
-                                  ) : null}
-                                </>
-                              )}
-                            </td>
-                            <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap text-pale-green-foreground">
-                              {isPayment ? mmkFmt(-txn.amount) : ""}
-                            </td>
-                            <td className={`px-4 py-3 text-right tabular-nums whitespace-nowrap font-semibold ${balance > 0 ? "text-pale-red-foreground" : "text-pale-green-foreground"}`}>
-                              {mmkFmt(balance)}
-                            </td>
-                            <td className="px-4 py-3">
-                              {renderActions(txn, false)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                </div>
-              </>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
         </div>
