@@ -6,16 +6,19 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase, type Role } from "@/lib/supabase";
 import { makeT, roleLabel, useLang } from "@/lib/app-i18n";
 import {
-  Shield, LayoutDashboard, Users, LogOut, Menu, X, ChevronRight, PackageSearch, CreditCard, Receipt, Cylinder, KeyRound, MessageCircle, Wallet, Settings,
+  LayoutDashboard, Users, LogOut, Menu, X, ChevronRight, TrendingUp, History, CreditCard, Receipt, Cylinder, KeyRound, MessageCircle, Wallet, Settings,
 } from "lucide-react";
+
+const stmIcon = `${import.meta.env.BASE_URL}favicon.svg`;
 
 type Props = { children: React.ReactNode };
 
 const useT = makeT({
   dashboard: { en: "Dashboard", my: "အကျဉ်းချုပ်" },
   shifts: { en: "Shifts", my: "ဆိုင်းစာရင်းများ" },
-  po: { en: "PO Registry", my: "PO စာရင်း" },
+  profit: { en: "Profit", my: "အမြတ်" },
   pp: { en: "P-P Ledger", my: "P-P စာရင်း" },
+  ppHistory: { en: "P-P History", my: "P-P မှတ်တမ်း" },
   debt: { en: "Debt Tracker", my: "အကြွေးစာရင်း" },
   salary: { en: "Salary", my: "လစာ" },
   chat: { en: "Team Chat", my: "အဖွဲ့ Chat" },
@@ -30,16 +33,18 @@ const useT = makeT({
   newChat: { en: "{n} new team chat messages", my: "Chat စာအသစ် {n} စောင်" },
 });
 
-const navItems: { path: string; label: "dashboard" | "shifts" | "po" | "pp" | "debt" | "salary" | "chat" | "access" | "settings"; icon: typeof LayoutDashboard; roles: Role[] }[] = [
+const navItems: { path: string; label: "dashboard" | "shifts" | "profit" | "pp" | "ppHistory" | "debt" | "salary" | "chat" | "access" | "settings"; icon: typeof LayoutDashboard; roles: Role[] }[] = [
   { path: "/dashboard", label: "dashboard", icon: LayoutDashboard, roles: ["ceo"] },
   { path: "/shifts", label: "shifts", icon: Receipt, roles: ["ceo"] },
-  { path: "/po-registry", label: "po", icon: PackageSearch, roles: ["ceo"] },
-  { path: "/pipa-ledger", label: "pp", icon: Cylinder, roles: ["ceo"] },
+  { path: "/pipa-ledger", label: "pp", icon: Cylinder, roles: ["ceo", "accountant", "manager"] },
+  // Owners have the history inside Profit.
+  { path: "/pipa-ledger/history", label: "ppHistory", icon: History, roles: ["accountant", "manager"] },
+  { path: "/profit", label: "profit", icon: TrendingUp, roles: ["ceo"] },
   { path: "/debt-tracker", label: "debt", icon: CreditCard, roles: ["ceo", "accountant"] },
   { path: "/salary", label: "salary", icon: Wallet, roles: ["ceo", "accountant"] },
   { path: "/chat", label: "chat", icon: MessageCircle, roles: ["ceo"] },
   { path: "/manage-access", label: "access", icon: Users, roles: ["ceo"] },
-  { path: "/settings", label: "settings", icon: Settings, roles: ["ceo", "accountant"] },
+  { path: "/settings", label: "settings", icon: Settings, roles: ["ceo", "accountant", "manager"] },
 ];
 
 export default function AppShell({ children }: Props) {
@@ -73,9 +78,7 @@ export default function AppShell({ children }: Props) {
       <aside className="hidden lg:flex w-64 flex-col bg-white border-r border-slate-100 fixed inset-y-0 left-0 z-30">
         <div className="px-5 py-5 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-pale-blue flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 text-pale-blue-foreground" />
-            </div>
+            <img src={stmIcon} alt="Shwe Thazin Moe" className="size-9 shrink-0" />
             <div>
               <p className="text-slate-900 font-bold text-sm leading-tight">STM Financial</p>
               <p className="text-slate-500 text-xs">{t("portal")}</p>
@@ -135,7 +138,8 @@ export default function AppShell({ children }: Props) {
       </aside>
 
       {/* Mobile header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-end">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+        <img src={stmIcon} alt="Shwe Thazin Moe" className="size-7" />
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}

@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useLocation, useSearch } from "wouter";
 import { nextFromSearch } from "@/lib/return-to";
-import type { Role } from "@/lib/supabase";
-import { Shield, Lock, AlertTriangle, Eye, EyeOff, CheckCircle } from "lucide-react";
+import { homeFor } from "@/lib/supabase";
+import { Lock, AlertTriangle, Eye, EyeOff, CheckCircle } from "lucide-react";
+import stmLogo from "@/assets/stm-logo.jpg";
 import { makeT } from "@/lib/app-i18n";
 import DebtLangToggle from "@/components/debt-lang-toggle";
 
@@ -38,10 +39,6 @@ const useT = makeT({
   back: { en: "← Back to sign in", my: "← ဝင်ရန် ပြန်သွားရန်" },
   footer: { en: "Unauthorized access is strictly prohibited · STM Financial", my: "ခွင့်မပြုဘဲ ဝင်ရောက်ခြင်းကို တားမြစ်သည် · STM Financial" },
 });
-
-function destinationFor(role?: Role): string {
-  return role === "accountant" ? "/debt-tracker" : "/dashboard";
-}
 
 export default function Login() {
   const { signIn, signUp } = useAuth();
@@ -83,7 +80,7 @@ export default function Login() {
     }
 
     await new Promise(r => setTimeout(r, 800));
-    setLocation(next ?? destinationFor(role));
+    setLocation(next ?? homeFor(role));
     setLoading(false);
   }
 
@@ -120,7 +117,7 @@ export default function Login() {
     }
 
     await new Promise(r => setTimeout(r, 800));
-    setLocation(next ?? destinationFor(role));
+    setLocation(next ?? homeFor(role));
   }
 
   return (
@@ -128,9 +125,13 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         <div className="flex justify-end mb-2"><DebtLangToggle /></div>
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-pale-blue mb-4">
-            <Shield className="w-8 h-8 text-pale-blue-foreground" />
-          </div>
+          <img
+            src={stmLogo}
+            alt="Shwe Thazin Moe"
+            width={1200}
+            height={670}
+            className="mx-auto mb-4 h-auto w-52 rounded-2xl"
+          />
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">STM Financial</h1>
           <p className="mt-1 text-sm text-slate-500 uppercase tracking-widest font-medium">
             {t("portal")}

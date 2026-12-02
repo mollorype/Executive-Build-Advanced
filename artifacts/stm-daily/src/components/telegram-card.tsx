@@ -131,43 +131,43 @@ export default function TelegramCard({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="w-full bg-[#161b22] border border-[#30363d] rounded-2xl p-5 space-y-3" data-testid="telegram-card">
+    <div className="w-full bg-white border border-slate-200 rounded-2xl p-5 space-y-3" data-testid="telegram-card">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0">
-          <svg className="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg className="w-5 h-5 text-sky-700" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z" />
           </svg>
         </div>
         <div className="min-w-0">
-          <p className="text-base font-bold text-white">{t(lang, "title")}</p>
+          <p className="text-base font-bold text-slate-900">{t(lang, "title")}</p>
           {link ? (
             <>
-              <p className="text-sm text-emerald-400 mt-0.5">✓ {t(lang, "connected")}{link.telegram_username ? ` · @${link.telegram_username}` : link.telegram_first_name ? ` · ${link.telegram_first_name}` : ""}</p>
-              {on.length > 0 && <p className="text-[11px] text-gray-500 mt-0.5" data-testid="tg-notices">{t(lang, "youGet", { list })}</p>}
+              <p className="text-sm text-emerald-700 mt-0.5">✓ {t(lang, "connected")}{link.telegram_username ? ` · @${link.telegram_username}` : link.telegram_first_name ? ` · ${link.telegram_first_name}` : ""}</p>
+              {on.length > 0 && <p className="text-[11px] text-slate-600 mt-0.5" data-testid="tg-notices">{t(lang, "youGet", { list })}</p>}
             </>
           ) : (
-            <p className="text-sm text-gray-500 mt-0.5" data-testid="tg-notices">{t(lang, "desc", { list })}</p>
+            <p className="text-sm text-slate-600 mt-0.5" data-testid="tg-notices">{t(lang, "desc", { list })}</p>
           )}
         </div>
       </div>
 
       {link === undefined ? null : link ? (
         <>
-          {notices.chat_message && <label className="flex items-start gap-3 rounded-xl border border-[#30363d] px-3 py-2.5 cursor-pointer">
+          {notices.chat_message && <label className="flex items-start gap-3 rounded-xl border border-slate-200 px-3 py-2.5 cursor-pointer">
             <input type="checkbox" className="mt-0.5 w-4 h-4 accent-sky-500" checked={link.notify_chat} disabled={busy === "chat"}
               onChange={e => setChat(e.target.checked)} />
             <span className="min-w-0">
-              <span className="block text-sm text-gray-200">{t(lang, "chatToggle")}</span>
-              <span className="block text-[11px] text-gray-500">{t(lang, "chatHelp")}</span>
+              <span className="block text-sm text-slate-800">{t(lang, "chatToggle")}</span>
+              <span className="block text-[11px] text-slate-600">{t(lang, "chatHelp")}</span>
             </span>
           </label>}
           <div className="flex gap-2">
             <button type="button" onClick={test} disabled={!!busy}
-              className="flex-1 rounded-xl border border-[#30363d] hover:border-sky-500/60 text-sm font-semibold text-sky-300 py-2.5 disabled:opacity-50">
+              className="flex-1 rounded-xl border border-slate-200 hover:border-sky-500/60 text-sm font-semibold text-sky-700 py-2.5 disabled:opacity-50">
               {busy === "test" ? "…" : t(lang, "test")}
             </button>
             <button type="button" onClick={disconnect} disabled={!!busy}
-              className="px-4 rounded-xl border border-[#30363d] hover:border-red-500/60 text-sm font-semibold text-gray-400 hover:text-red-400 py-2.5 disabled:opacity-50">
+              className="px-4 rounded-xl border border-slate-200 hover:border-red-500/60 text-sm font-semibold text-slate-600 hover:text-red-700 py-2.5 disabled:opacity-50">
               {busy === "off" ? "…" : t(lang, "disconnect")}
             </button>
           </div>
@@ -176,7 +176,7 @@ export default function TelegramCard({ lang }: { lang: Lang }) {
         <div className="space-y-2">
           <a href={url} target="_blank" rel="noopener noreferrer"
             className="block w-full text-center rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold py-3">{t(lang, "open")}</a>
-          <p className="text-[11px] text-gray-500 text-center">{t(lang, "waiting")}</p>
+          <p className="text-[11px] text-slate-600 text-center">{t(lang, "waiting")}</p>
         </div>
       ) : (
         <button type="button" onClick={connect} disabled={busy === "connect"}
@@ -185,8 +185,8 @@ export default function TelegramCard({ lang }: { lang: Lang }) {
         </button>
       )}
 
-      {note && <p role="status" className="text-xs text-emerald-400">{note}</p>}
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {note && <p role="status" className="text-xs text-emerald-700">{note}</p>}
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     </div>
   );
 }

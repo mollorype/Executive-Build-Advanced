@@ -293,7 +293,7 @@ export function sendCustomerStatement(o: {
   from: string | null; to: string;
 }): "share" | "download" {
   const ledger = buildLedger(o.transactions, o.from, o.to);
-  const payoff = debtPayoff(o.transactions, o.currentBalance);
+  const payoff = debtPayoff(o.transactions, o.currentBalance, o.to);
   const file = statementPdf({ lang: o.lang, name: o.name, phones: o.phones, from: o.from, to: o.to, ledger, payoff });
   return sendFile(file, `${tr(o.lang, "ledgerTitle")} — ${o.name}`);
 }
