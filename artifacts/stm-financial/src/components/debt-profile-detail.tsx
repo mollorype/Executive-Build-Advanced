@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import {
   supabase, DebtProfile, DebtTransaction, DEBT_TABLES, DEBT_RELATIONS, DebtRelation,
-  NO_SCORE_RELATIONS,
+  NO_SCORE_RELATIONS, balanceFromDebtHistory, debtOpeningBalance, fetchDebtHistory,
   generateTxnNumber, repaymentSummary, fmtPercent, mmkFmt, formatPhone,
   getDisplayPhones, combineDateWithCurrentTime,
 } from "@/lib/debt-supabase";
@@ -112,21 +112,27 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
   const lang = useDebtLang();
   const [transactions, setTransactions] = useState<DebtTransaction[]>([]);
   const [loadingTxn, setLoadingTxn] = useState(true);
+  const [hasCompleteHistory, setHasCompleteHistory] = useState(false);
+  const amounts = useMemo(() => transactions.map(txn => txn.amount), [transactions]);
+  const openingBalance = debtOpeningBalance(profile);
+  const currentBalance = hasCompleteHistory ? balanceFromDebtHistory(profile, amounts) : profile.current_balance;
 
   // Balance immediately after each transaction, read chronologically — independent of the
   // table's own (newest-first) display order.
   const runningBalances = useMemo(() => {
     const map = new Map<string, number>();
-    let running = 0;
+    let running = openingBalance;
     for (const t of sortTransactionsChronological(transactions)) {
-      running += t.amount;
+      running += Number(t.amount);
       map.set(t.id, running);
     }
     return map;
-  }, [transactions]);
+  }, [transactions, openingBalance]);
 
   // Payments pay off the oldest debt first; fully paid debt entries are crossed out.
-  const payoff = useMemo(() => debtPayoff(transactions, profile.current_balance), [transactions, profile.current_balance]);
+  const payoff = useMemo(() => hasCompleteHistory
+    ? debtPayoff(transactions, openingBalance)
+    : null, [transactions, openingBalance, hasCompleteHistory]);
 
   function describe(txn: DebtTransaction): string {
     if (txn.note && txn.note.trim()) return txn.note.trim();
@@ -316,7 +322,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     const isDebt = editingTxn.amount > 0;
     const finalAmount = isDebt ? editAmountNum : -editAmountNum;
     const balanceDelta = finalAmount - editingTxn.amount;
-    const newBalance = profile.current_balance + balanceDelta;
+    const newBalance = currentBalance + balanceDelta;
 
     setEditTxnSaving(true);
     const { error: updateErr } = await supabase.from(DEBT_TABLES.TRANSACTIONS).update({
@@ -350,18 +356,14 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
   const [editError, setEditError] = useState("");
 
   async function fetchTransactions() {
-    const { data, error } = await supabase
-      .from(DEBT_TABLES.TRANSACTIONS)
-      .select("*")
-      .eq("profile_id", profile.id)
-      .order("date", { ascending: false });
+    const { data } = await fetchDebtHistory(profile.id);
     if (data) {
-      setTransactions(data as DebtTransaction[]);
-      cacheDebtTransactions(profile.id, data as DebtTransaction[]);
-    } else if (error) {
-      // Offline or request failed — fall back to whatever was last cached for this profile.
-      setTransactions(getCachedDebtTransactions(profile.id));
+      setTransactions(sortTransactionsChronological(data).reverse());
+      cacheDebtTransactions(profile.id, data);
+    } else {
+      setTransactions(sortTransactionsChronological(getCachedDebtTransactions(profile.id)).reverse());
     }
+    setHasCompleteHistory(data !== null);
   }
 
   const isOnline = useOnlineStatus(fetchTransactions);
@@ -401,7 +403,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     setSubmitting(true);
 
     const finalAmount = txnType === "payment" ? -amt : amt;
-    const newBalance = profile.current_balance + finalAmount;
+    const newBalance = currentBalance + finalAmount;
     const txnNum = generateTxnNumber();
 
     const { error: txnErr } = await supabase.from(DEBT_TABLES.TRANSACTIONS).insert({
@@ -456,7 +458,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
   async function handleDeleteTransaction(txn: DebtTransaction) {
     if (!(await confirmDialog(t("confirmDeleteTxn", { n: txn.transaction_number }), { danger: true }))) return;
     setDeletingId(txn.id);
-    const newBalance = profile.current_balance - txn.amount;
+    const newBalance = currentBalance - txn.amount;
     const { error, count } = await supabase.from(DEBT_TABLES.TRANSACTIONS).delete({ count: "exact" }).eq("id", txn.id);
     if (error || !count) {
       setDeletingId(null);
@@ -523,7 +525,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
       payment_due_date: newDueDate,
     };
 
-    if (newCreditLimit != null && profile.current_balance <= newCreditLimit) {
+    if (newCreditLimit != null && currentBalance <= newCreditLimit) {
       updates.credit_alert_fired = false;
     }
     if (newDueDate !== profile.payment_due_date) {
@@ -550,10 +552,10 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
     setEditPhones(prev => prev.map((p, i) => i === idx ? formatPhone(val) : p));
   }
 
-  const isCleared = profile.current_balance <= 0;
+  const isCleared = currentBalance <= 0;
   const today = new Date().toISOString().slice(0, 10);
-  const isOverCreditLimit = profile.credit_limit != null && profile.current_balance > profile.credit_limit;
-  const isPastDueDate = profile.payment_due_date != null && today > profile.payment_due_date && profile.current_balance > 0;
+  const isOverCreditLimit = profile.credit_limit != null && currentBalance > profile.credit_limit;
+  const isPastDueDate = profile.payment_due_date != null && today > profile.payment_due_date && currentBalance > 0;
   const displayPhones = getDisplayPhones(profile);
 
   // Plain render functions (not components) so the remark <input> keeps focus.
@@ -690,7 +692,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
                   const today = new Date().toLocaleDateString("en-CA");   // local yyyy-mm-dd (UTC is still yesterday before 06:30 in Yangon)
                   sendCustomerStatement({
                     lang, name: profile.name, phones: displayPhones, transactions,
-                    currentBalance: profile.current_balance, from: profile.date || null, to: today,
+                    openingBalance, from: profile.date || null, to: today,
                   });
                 } catch {
                   void messageDialog(t("pdfFailed"));
@@ -737,7 +739,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
                   <div>
                     <p className="text-pale-gold-foreground font-semibold text-sm">{t("creditExceeded")}</p>
                     <p className="text-pale-gold-foreground/80 text-xs mt-0.5">
-                      {t("creditExceededBody", { b: mmkFmt(profile.current_balance), l: mmkFmt(profile.credit_limit) })}
+                      {t("creditExceededBody", { b: mmkFmt(currentBalance), l: mmkFmt(profile.credit_limit) })}
                     </p>
                   </div>
                 </div>
@@ -779,7 +781,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
             <div className="flex justify-between text-sm">
               <span className="text-slate-400 flex items-center gap-1.5"><CreditCard className="w-3 h-3" /> {t("currentBalance")}</span>
               <span className={`font-bold tabular-nums flex items-center gap-1 ${isCleared ? "text-pale-green-foreground" : "text-pale-red-foreground"}`}>
-                {isCleared ? <><CheckCircle className="w-3.5 h-3.5" /> {t("cleared")}</> : mmkFmt(profile.current_balance)}
+                {isCleared ? <><CheckCircle className="w-3.5 h-3.5" /> {t("cleared")}</> : mmkFmt(currentBalance)}
               </span>
             </div>
             {profile.total_debt != null && (
@@ -814,7 +816,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
           {loadingTxn ? (
             <div className="bg-slate-50 border border-slate-100 rounded-xl h-40 animate-pulse" aria-hidden="true" />
           ) : (
-            <RepaymentChart amounts={transactions.map(t => t.amount)} balance={profile.current_balance} />
+            <RepaymentChart amounts={amounts} balance={currentBalance} />
           )}
 
           {/* Add Transaction */}
@@ -959,7 +961,7 @@ export default function DebtProfileDetail({ profile, onClose, onUpdated, onProfi
                 {transactions.map(txn => {
                   const isPayment = txn.amount < 0;
                   const balance = runningBalances.get(txn.id) ?? 0;
-                  const po = payoff.get(txn.id);
+                  const po = payoff?.get(txn.id);
                   return (
                     <li key={txn.id} className={`rounded-xl border px-3 py-3 sm:px-4 ${txn.highlighted ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-white"}`}>
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 @lg:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)_minmax(8rem,auto)] @lg:gap-x-6">

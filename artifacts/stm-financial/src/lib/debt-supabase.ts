@@ -168,6 +168,33 @@ export function generateTxnNumber(): string {
   return `TXN-${d}-${r}`;
 }
 
+/** Simple profiles can start with debt that was never posted as a transaction. */
+export function debtOpeningBalance(profile: Pick<DebtProfile, "relation" | "total_debt">): number {
+  return NO_SCORE_RELATIONS.has(profile.relation) ? Number(profile.total_debt ?? 0) : 0;
+}
+
+export function balanceFromDebtHistory(
+  profile: Pick<DebtProfile, "relation" | "total_debt">,
+  amounts: Iterable<number>,
+): number {
+  let balance = debtOpeningBalance(profile);
+  for (const amount of amounts) balance += Number(amount);
+  return balance;
+}
+
+export async function fetchDebtHistory(profileId: string) {
+  const transactions: DebtTransaction[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from(DEBT_TABLES.TRANSACTIONS)
+      .select("*").eq("profile_id", profileId).order("id").range(from, from + 999);
+    if (error) return { data: null, error };
+    if (!data?.length) break;
+    transactions.push(...data as DebtTransaction[]);
+    if (data.length < 1000) break;
+  }
+  return { data: transactions, error: null };
+}
+
 export type RepaymentSummary = {
   /** Everything they've owed: debts recorded as transactions, plus any starting balance that has no transaction. */
   borrowed: number;

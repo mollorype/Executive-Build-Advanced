@@ -24,15 +24,12 @@ function chronological<T extends PayoffTxn>(txns: T[]): T[] {
 }
 
 /** For each debt entry (amount > 0), how much is still unpaid. Payments aren't in the map. */
-export function debtPayoff(transactions: PayoffTxn[], currentBalance: number, through: string | null = null): Map<string, DebtPayoff> {
-  const net = transactions.reduce((s, t) => s + (Number.isFinite(t.amount) ? t.amount : 0), 0);
-  const opening = currentBalance - net;
+export function debtPayoff(transactions: PayoffTxn[], openingBalance: number, through: string | null = null): Map<string, DebtPayoff> {
   const cutoff = through ? new Date(`${through}T23:59:59.999`).getTime() : Infinity;
 
   const open: { id: string; amount: number; left: number }[] = [];
   let credit = 0;
-  // A balance discrepancy is not evidence of a payment.
-  if (opening > EPS) open.push({ id: "__opening", amount: opening, left: opening });
+  if (openingBalance > EPS) open.push({ id: "__opening", amount: openingBalance, left: openingBalance });
 
   const result = new Map<string, { amount: number; left: number }>();
   for (const t of chronological(transactions)) {

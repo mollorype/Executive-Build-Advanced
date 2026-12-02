@@ -289,11 +289,11 @@ export function sendFile(file: File, title: string): "share" | "download" {
 /** One tap: build this customer's statement for the period and send it. */
 export function sendCustomerStatement(o: {
   lang: DebtLang; name: string; phones: string[];
-  transactions: DebtTransaction[]; currentBalance: number;
+  transactions: DebtTransaction[]; openingBalance: number;
   from: string | null; to: string;
 }): "share" | "download" {
-  const ledger = buildLedger(o.transactions, o.from, o.to);
-  const payoff = debtPayoff(o.transactions, o.currentBalance, o.to);
+  const ledger = buildLedger(o.transactions, o.from, o.to, o.openingBalance);
+  const payoff = debtPayoff(o.transactions, o.openingBalance, o.to);
   const file = statementPdf({ lang: o.lang, name: o.name, phones: o.phones, from: o.from, to: o.to, ledger, payoff });
   return sendFile(file, `${tr(o.lang, "ledgerTitle")} — ${o.name}`);
 }

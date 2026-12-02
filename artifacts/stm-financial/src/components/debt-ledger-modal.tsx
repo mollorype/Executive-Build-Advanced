@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { supabase, DebtProfile, DebtTransaction, DEBT_TABLES, mmkFmt, getDisplayPhones } from "@/lib/debt-supabase";
+import { DebtProfile, DebtTransaction, mmkFmt, getDisplayPhones, debtOpeningBalance, fetchDebtHistory } from "@/lib/debt-supabase";
 import { buildLedger, exportLedgerExcel } from "@/lib/ledger";
 import { sendCustomerStatement } from "@/lib/ledger-statement";
 import { cacheDebtTransactions, getCachedDebtTransactions, useOnlineStatus } from "@/lib/offlineCache";
@@ -22,15 +22,11 @@ export default function DebtLedgerModal({ profile, onClose }: { profile: DebtPro
 
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from(DEBT_TABLES.TRANSACTIONS)
-      .select("*")
-      .eq("profile_id", profile.id)
-      .order("date", { ascending: true });
+    const { data } = await fetchDebtHistory(profile.id);
     if (data) {
-      setTransactions(data as DebtTransaction[]);
-      cacheDebtTransactions(profile.id, data as DebtTransaction[]);
-    } else if (error) {
+      setTransactions(data);
+      cacheDebtTransactions(profile.id, data);
+    } else {
       setTransactions(getCachedDebtTransactions(profile.id));
     }
     setLoading(false);
@@ -43,7 +39,8 @@ export default function DebtLedgerModal({ profile, onClose }: { profile: DebtPro
   }, [fetchTransactions]);
 
   const phones = getDisplayPhones(profile);
-  const ledger = useMemo(() => buildLedger(transactions, from || null, to || null), [transactions, from, to]);
+  const openingBalance = debtOpeningBalance(profile);
+  const ledger = useMemo(() => buildLedger(transactions, from || null, to || null, openingBalance), [transactions, from, to, openingBalance]);
 
   async function handleExport() {
     setExporting(true);
@@ -60,7 +57,7 @@ export default function DebtLedgerModal({ profile, onClose }: { profile: DebtPro
     try {
       const how = sendCustomerStatement({
         lang, name: profile.name, phones, transactions,
-        currentBalance: profile.current_balance, from: from || null, to: to || todayStr(),
+        openingBalance, from: from || null, to: to || todayStr(),
       });
       setPdfNote(how === "download" ? "pdfDownloaded" : "");
     } catch {

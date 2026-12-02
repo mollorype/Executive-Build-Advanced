@@ -44,14 +44,15 @@ export function sortTransactionsChronological(transactions: DebtTransaction[]): 
 export function buildLedger(
   transactions: DebtTransaction[],
   from: string | null,
-  to: string | null
+  to: string | null,
+  initialBalance = 0
 ): Ledger {
   const sorted = sortTransactionsChronological(transactions);
 
   const fromTime = from ? new Date(`${from}T00:00:00`).getTime() : -Infinity;
   const toTime = to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
 
-  let openingBalance = 0;
+  let openingBalance = initialBalance;
   for (const t of sorted) {
     if (new Date(t.date).getTime() < fromTime) openingBalance += t.amount;
   }

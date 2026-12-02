@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   supabase, DebtProfile, DEBT_TABLES, RELATIONS, DEBT_RELATIONS, DebtRelation,
-  NO_SCORE_RELATIONS, RECEIVABLES_EXCLUDED_RELATIONS, computeReceivables,
+  NO_SCORE_RELATIONS, RECEIVABLES_EXCLUDED_RELATIONS, computeReceivables, balanceFromDebtHistory,
   DebtCategoryId, DEBT_CATEGORY_RELATIONS, DEBT_CATEGORY_LABELS,
   repaymentSummary, fmtPercent, mmkFmt, formatPhone, generateTxnNumber,
   combineDateWithCurrentTime,
@@ -307,7 +307,14 @@ export default function DebtTracker() {
     setPhones(prev => prev.map((p, i) => i === idx ? formatPhone(val) : p));
   }
 
-  const filtered = profiles
+  const ledgerProfiles = useMemo(() => txnAmounts
+    ? profiles.map(profile => ({
+      ...profile,
+      current_balance: balanceFromDebtHistory(profile, txnAmounts.get(profile.id) ?? []),
+    }))
+    : profiles, [profiles, txnAmounts]);
+
+  const filtered = ledgerProfiles
     .filter(p => TAB_RELATIONS[activeTab].includes(p.relation))
     .filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
@@ -320,18 +327,18 @@ export default function DebtTracker() {
       return 0;
     });
 
-  const { owed: externalOwed, activeCount: externalActiveCount } = computeReceivables(profiles);
+  const { owed: externalOwed, activeCount: externalActiveCount } = computeReceivables(ledgerProfiles);
 
-  const totalOwed = profiles.reduce((s, p) => s + Math.max(0, p.current_balance), 0);
+  const totalOwed = ledgerProfiles.reduce((s, p) => s + Math.max(0, p.current_balance), 0);
   const repayment = useMemo(() => {
     if (!txnAmounts) return null;
-    const byId = new Map(profiles.map(p => [p.id, repaymentSummary(txnAmounts.get(p.id) ?? [], p.current_balance)]));
+    const byId = new Map(ledgerProfiles.map(p => [p.id, repaymentSummary(txnAmounts.get(p.id) ?? [], p.current_balance)]));
     let borrowed = 0, repaid = 0, remaining = 0;
     for (const r of byId.values()) { borrowed += r.borrowed; repaid += Math.min(r.repaid, r.borrowed); remaining += r.remaining; }
     const percent = borrowed > 0 ? (repaid / borrowed) * 100 : 0;
     return { byId, borrowed, repaid, remaining, percent };
-  }, [profiles, txnAmounts]);
-  const cleared = profiles.filter(p => p.current_balance <= 0).length;
+  }, [ledgerProfiles, txnAmounts]);
+  const cleared = ledgerProfiles.filter(p => p.current_balance <= 0).length;
 
   return (
     <div className="flex-1 overflow-auto bg-slate-50">
@@ -901,7 +908,7 @@ export default function DebtTracker() {
       {selectedProfile && (
         <DebtProfileDetail
           profile={selectedProfile}
-          onClose={() => setSelectedProfile(null)}
+          onClose={() => { setSelectedProfile(null); void fetchProfiles(); }}
           onUpdated={() => {
             fetchProfiles();
             setSelectedProfile(null);
